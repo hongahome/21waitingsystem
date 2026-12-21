@@ -2,6 +2,7 @@ import {
   Bytes,
   Timestamp,
   collection,
+  deleteField,
   doc,
   documentId,
   getDoc,
@@ -25,6 +26,8 @@ import {
   QueueTicketPrivate,
   QueueTicketPublic,
   Reservation,
+  ReservationLoad,
+  ReservationLoadEntry,
   StorePrivateConfig,
   StoreSettings,
 } from '../types';
@@ -248,6 +251,30 @@ export function subscribeReservations(
     },
     (err) => {
       handleFirestoreError(err, OperationType.LIST, 'reservations');
+    },
+  );
+}
+
+// Public numbers-only tally of today's still-confirmed reservations.
+// Guests subscribe to this (never to /reservations itself, which holds PII).
+export function subscribeReservationLoad(
+  dateStr: string,
+  onData: (load: ReservationLoad | null) => void,
+  onError?: (err: unknown) => void,
+) {
+  const ref = doc(db, 'reservation_load', dateStr);
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (snap.exists()) {
+        onData(snap.data() as ReservationLoad);
+      } else {
+        onData(null);
+      }
+    },
+    (err) => {
+      if (onError) onError(err);
+      else handleFirestoreError(err, OperationType.GET, `reservation_load/${dateStr}`);
     },
   );
 }
@@ -617,6 +644,7 @@ export async function createReservation(input: CreateReservationInput): Promise<
   const settingsRef = doc(db, 'store', 'settings');
   const hourCountRef = doc(db, 'reservation_hour_counts', slotId);
   const resRef = doc(db, 'reservations', resId);
+  const loadRef = doc(db, 'reservation_load', input.dateStr);
 
   try {
     // Seed initial hourly count from existing reservations only if the counter doc doesn't exist yet
@@ -702,6 +730,20 @@ export async function createReservation(input: CreateReservationInput): Promise<
         finishedAt: null,
         updatedAt: serverTimestamp(),
       });
+
+      // Keep the public tally in step: a new confirmed reservation counts
+      // toward the wait guests see once it is due soon.
+      tx.set(
+        loadRef,
+        {
+          dateStr: input.dateStr,
+          entries: {
+            [resId]: { timeStr: input.timeStr, tables: tablesNeeded },
+          },
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
     });
 
     return resId;
@@ -729,7 +771,11 @@ export async function updateReservationStatus(
       const resData = resSnap.data() as Reservation;
       const hourBucket = resData.timeStr.slice(0, 2);
       const hourCountRef = doc(db, 'reservation_hour_counts', `${resData.dateStr}_${hourBucket}`);
-      const hourCountSnap = await tx.get(hourCountRef);
+      const loadRef = doc(db, 'reservation_load', resData.dateStr);
+      const [hourCountSnap, loadSnap] = await Promise.all([
+        tx.get(hourCountRef),
+        tx.get(loadRef),
+      ]);
 
       tx.update(resRef, {
         status,
@@ -743,6 +789,18 @@ export async function updateReservationStatus(
           confirmedTables: Math.max(0, cur - (resData.tablesNeeded || 0)),
           updatedAt: serverTimestamp(),
         });
+      }
+
+      // Terminal states leave the public tally so the table stops counting
+      // toward the wait guests see.
+      if (resData.status === 'confirmed' && loadSnap.exists()) {
+        const entries = (loadSnap.data() as ReservationLoad).entries || {};
+        if (resId in entries) {
+          tx.update(loadRef, {
+            [`entries.${resId}`]: deleteField(),
+            updatedAt: serverTimestamp(),
+          });
+        }
       }
     });
   } catch (err) {
@@ -758,5 +816,41 @@ export async function updateReservationNotes(resId: string, notes: string): Prom
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `reservations/${resId}`);
+  }
+}
+
+// Self-heal for reservation_load/{dateStr}: rebuild the entries map from the
+// day's confirmed reservations and write only when it actually differs.
+// Covers reservations created before the tally existed and any missed update.
+export async function syncReservationLoad(
+  dateStr: string,
+  reservations: Reservation[],
+): Promise<void> {
+  const entries: Record<string, ReservationLoadEntry> = {};
+  for (const r of reservations) {
+    if (r.dateStr === dateStr && r.status === 'confirmed') {
+      entries[r.id] = { timeStr: r.timeStr, tables: r.tablesNeeded || 0 };
+    }
+  }
+
+  const canonical = (m: Record<string, ReservationLoadEntry>) =>
+    JSON.stringify(
+      Object.keys(m)
+        .sort()
+        .map((k) => [k, m[k].timeStr, m[k].tables]),
+    );
+
+  try {
+    const ref = doc(db, 'reservation_load', dateStr);
+    const snap = await getDoc(ref);
+    const current = snap.exists() ? (snap.data() as ReservationLoad).entries || {} : {};
+    if (canonical(current) === canonical(entries)) return;
+    await setDoc(ref, {
+      dateStr,
+      entries,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, `reservation_load/${dateStr}`);
   }
 }
