@@ -14,9 +14,15 @@ import {
   guestSetPreOrdered,
   issueQueueTicket,
   lookupTicketByPhone,
+  subscribeReservationLoad,
   subscribeSingleTicketPublic,
 } from '../services/firestoreService';
-import { LocalGuestSession, QueueTicketPublic, StoreSettings } from '../types';
+import {
+  LocalGuestSession,
+  QueueTicketPublic,
+  ReservationLoad,
+  StoreSettings,
+} from '../types';
 import {
   calcTablesNeeded,
   evaluateWaitTier,
@@ -24,6 +30,7 @@ import {
   formatTicketNumber,
   isValidGuestPhone,
   normalizePhone,
+  summarizeReservationsDueSoon,
 } from '../utils/queueLogic';
 
 const LS_GUEST_SESSION = 'queue_active_guest_session_v1';
@@ -129,14 +136,38 @@ export const GuestView: React.FC<Props> = ({
     [activeQueue],
   );
 
+  // Public numbers-only tally: reservations due soon share the same timeline
+  // as the queue, so they are merged into every wait figure below (no extra
+  // explanation is shown to guests).
+  const [reservationLoad, setReservationLoad] = useState<ReservationLoad | null>(null);
+  useEffect(() => {
+    return subscribeReservationLoad(todayStr, setReservationLoad, () => {});
+  }, [todayStr]);
+
+  const resDueSoon = useMemo(
+    () =>
+      summarizeReservationsDueSoon(
+        Object.values(reservationLoad?.entries ?? {}).map((e) => ({
+          timeStr: e.timeStr,
+          tablesNeeded: e.tables,
+        })),
+        new Date(nowMs),
+      ),
+    [reservationLoad, nowMs],
+  );
+
   const isQueueFull = waitingTablesTotal >= settings.maxQueueTables;
   const canTakeTicket = settings.queueOpen && !isQueueFull;
 
   // Top progress banner for prospective guests
   const topBannerWait = useMemo(() => {
     const nextGroupTables = activeQueue.length === 0 ? 0 : waitingTablesTotal + 1;
-    return evaluateWaitTier(activeQueue.length, nextGroupTables, settings);
-  }, [activeQueue.length, waitingTablesTotal, settings]);
+    return evaluateWaitTier(
+      activeQueue.length + resDueSoon.groups,
+      nextGroupTables + resDueSoon.tables,
+      settings,
+    );
+  }, [activeQueue.length, waitingTablesTotal, settings, resDueSoon]);
 
   // Live position for active ticket
   const myTicketStats = useMemo(() => {
@@ -144,20 +175,20 @@ export const GuestView: React.FC<Props> = ({
     const aheadList = activeQueue.filter((t) => t.queueNumber < activeTicket.queueNumber);
     const aheadTables = aheadList.reduce((acc, t) => acc + t.tablesNeeded, 0);
     const waitInfo = evaluateWaitTier(
-      aheadList.length,
-      aheadTables + activeTicket.tablesNeeded,
+      aheadList.length + resDueSoon.groups,
+      aheadTables + resDueSoon.tables + activeTicket.tablesNeeded,
       settings,
     );
     return {
-      aheadGroups: aheadList.length,
+      aheadGroups: aheadList.length + resDueSoon.groups,
       aheadTables,
       waitInfo,
     };
-  }, [activeTicket, activeQueue, settings]);
+  }, [activeTicket, activeQueue, settings, resDueSoon]);
 
   const tablesNeeded = calcTablesNeeded(partySize);
   const needsSplitConsent = partySize >= settings.splitTableThreshold;
-  const cumulativeTablesForSubmission = waitingTablesTotal + tablesNeeded;
+  const cumulativeTablesForSubmission = waitingTablesTotal + resDueSoon.tables + tablesNeeded;
   const needsLongWaitModal = cumulativeTablesForSubmission >= settings.tier3MinTables;
 
   const saveSession = (next: LocalGuestSession) => {
