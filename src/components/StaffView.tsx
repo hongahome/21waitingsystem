@@ -322,6 +322,8 @@ export const StaffView: React.FC<Props> = ({
                   ticket.status === 'notified' || ticket.status === 'missed';
                 const notifiedMins = getElapsedMinutes(ticket.notifiedAt, nowMs);
                 const isCallOverdue = isNotifiedOrMissed && notifiedMins >= settings.callHoldMinutes;
+                const waitedMins = getElapsedMinutes(ticket.createdAt, nowMs);
+                const isLongWait = waitedMins >= 30;
 
                 return (
                   <article
@@ -359,7 +361,15 @@ export const StaffView: React.FC<Props> = ({
                           </div>
 
                           <div className="mt-1 flex items-center gap-2 text-xs text-[#68645D] font-mono-num">
-                            <span>已等 {formatElapsedMMSS(ticket.createdAt, nowMs)}</span>
+                            <span
+                              className={`inline-flex items-center rounded-full border-2 px-2 py-0.5 text-sm font-bold ${
+                                isLongWait
+                                  ? 'border-red-600 bg-red-600 text-white'
+                                  : 'border-red-600 bg-red-50 text-red-700'
+                              }`}
+                            >
+                              已等 {formatElapsedMMSS(ticket.createdAt, nowMs)}
+                            </span>
                             {isNotifiedOrMissed && (
                               <span
                                 className={`font-bold ${
