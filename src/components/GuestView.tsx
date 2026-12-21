@@ -181,7 +181,7 @@ export const GuestView: React.FC<Props> = ({
     }
 
     if (needsSplitConsent && !acceptedSplitTable) {
-      setFormError('5 位以上請先勾選同意可能會分開坐');
+      setFormError(`${settings.splitTableThreshold} 位以上請先勾選同意可能會分開坐`);
       return;
     }
 
@@ -322,10 +322,11 @@ export const GuestView: React.FC<Props> = ({
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-base font-bold text-emerald-700">
                     <CheckCircle2 className="w-5 h-5" />
-                    <span>輪到您了！已電話通知，請於 5 分鐘內至現場</span>
+                    <span>輪到您了！已電話通知，請於 {settings.callHoldMinutes} 分鐘內至現場</span>
                   </div>
                   <p className="text-sm font-mono-num font-semibold text-emerald-800">
-                    已通知計時 {formatElapsedMMSS(activeTicket.notifiedAt, nowMs)} / 05:00
+                    已通知計時 {formatElapsedMMSS(activeTicket.notifiedAt, nowMs)} /{' '}
+                    {String(settings.callHoldMinutes).padStart(2, '0')}:00
                   </p>
                 </div>
               ) : isMissed ? (
@@ -334,7 +335,9 @@ export const GuestView: React.FC<Props> = ({
                     <AlertCircle className="w-5 h-5" />
                     <span>剛剛電話未接，請儘速聯繫或至現場報到</span>
                   </div>
-                  <p className="text-xs text-red-700">保留 5 分鐘，逾時將由現場人員取消資格</p>
+                  <p className="text-xs text-red-700">
+                      保留 {settings.callHoldMinutes} 分鐘，逾時將由現場人員取消資格
+                    </p>
                 </div>
               ) : (
                 <div className="space-y-1.5">
@@ -363,7 +366,7 @@ export const GuestView: React.FC<Props> = ({
         </div>
 
         <div className="lg:col-span-5 mt-4 lg:mt-0">
-          <StoreRulesCard />
+          <StoreRulesCard callHoldMinutes={settings.callHoldMinutes} />
         </div>
 
         {showCancelConfirm && (
@@ -603,7 +606,7 @@ export const GuestView: React.FC<Props> = ({
 
       {/* Store Rules Card */}
       <div className="lg:col-span-5 mt-4 lg:mt-0">
-        <StoreRulesCard />
+        <StoreRulesCard callHoldMinutes={settings.callHoldMinutes} />
       </div>
 
       {/* Tier 3 Long Wait Forced Confirmation Modal */}
@@ -643,11 +646,11 @@ export const GuestView: React.FC<Props> = ({
   );
 };
 
-const StoreRulesCard: React.FC = () => (
+const StoreRulesCard: React.FC<{ callHoldMinutes: number }> = ({ callHoldMinutes }) => (
   <section className="rounded-3xl border border-[#E4E0D8] bg-white p-5 sm:p-6">
     <h3 className="text-sm font-bold text-[#1A1917]">候位須知與店內規範</h3>
     <ol className="mt-3 space-y-2.5 text-sm text-[#4A4640] leading-relaxed">
-      <li>1. 電話通知後保留 5 分鐘，需人數到齊才帶位。</li>
+      <li>1. 電話通知後保留 {callHoldMinutes} 分鐘，需人數到齊才帶位。</li>
       <li>2. 若現場實際人數增加導致超過單桌上限（4人），需重新依現場桌況安排或重新抽號。</li>
       <li>
         3. 座位依現場順序安排，恕無法指定；如有推車、行動不便等特殊座位需求，請直接告知現場人員。
