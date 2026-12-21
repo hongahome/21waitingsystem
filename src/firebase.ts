@@ -58,7 +58,7 @@ export function handleFirestoreError(
     path,
   };
   console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  throw new Error('操作失敗，請檢查網路連線後再試一次');
 }
 
 export async function testConnection(): Promise<boolean> {
