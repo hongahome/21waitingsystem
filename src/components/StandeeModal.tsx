@@ -10,7 +10,7 @@ interface Props {
 export const StandeeModal: React.FC<Props> = ({ open, onClose }) => {
   if (!open) return null;
 
-  const guestUrl = `${window.location.origin}/?mode=guest`;
+  const guestUrl = `${window.location.origin}${import.meta.env.BASE_URL}?mode=guest`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
