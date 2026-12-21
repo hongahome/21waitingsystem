@@ -136,6 +136,31 @@ export function evaluateWaitTier(
   };
 }
 
+// Reservations and the walk-in queue share one timeline (Lin, 2026-12-21):
+// a reservation due within the next RES_DUE_SOON_AHEAD_MIN minutes will take a
+// table while current guests are still waiting, so it counts as groups/tables
+// ahead of them. A reservation whose time has just passed keeps counting for
+// RES_DUE_SOON_GRACE_MIN minutes (the party is late, but its table is held).
+export const RES_DUE_SOON_AHEAD_MIN = 60;
+export const RES_DUE_SOON_GRACE_MIN = 30;
+
+export function summarizeReservationsDueSoon(
+  items: { timeStr: string; tablesNeeded: number }[],
+  now: Date,
+): { groups: number; tables: number } {
+  const nowMin = getCurrentMinutesOfDay(now);
+  let groups = 0;
+  let tables = 0;
+  for (const item of items) {
+    const diff = parseTimeToMinutes(item.timeStr) - nowMin;
+    if (diff >= -RES_DUE_SOON_GRACE_MIN && diff <= RES_DUE_SOON_AHEAD_MIN) {
+      groups += 1;
+      tables += item.tablesNeeded || 0;
+    }
+  }
+  return { groups, tables };
+}
+
 export async function sha256Uint8(text: string): Promise<Uint8Array> {
   const encoded = new TextEncoder().encode(text);
   const digest = await crypto.subtle.digest('SHA-256', encoded);
