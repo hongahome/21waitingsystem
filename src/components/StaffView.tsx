@@ -38,6 +38,7 @@ import {
   formatTicketNumber,
   getCurrentMinutesOfDay,
   getElapsedMinutes,
+  isValidGuestPhone,
   normalizePhone,
   parseTimeToMinutes,
   playHoldAlertChime,
@@ -85,6 +86,7 @@ export const StaffView: React.FC<Props> = ({
     phone: string;
   } | null>(null);
   const [createdResNotice, setCreatedResNotice] = useState<CreatedReservationSummary | null>(null);
+  const [actionError, setActionError] = useState('');
 
   // Merge public + private
   const mergedTickets: QueueTicket[] = useMemo(() => {
@@ -154,6 +156,15 @@ export const StaffView: React.FC<Props> = ({
     }
   }, [holdingReservations, soundEnabled]);
 
+  const runAction = async (fn: () => Promise<void>) => {
+    try {
+      await fn();
+      setActionError('');
+    } catch {
+      setActionError('操作失敗，請再試一次');
+    }
+  };
+
   const handleQueueAction = async (
     ticket: QueueTicket,
     action: 'notify' | 'missed' | 'seat',
@@ -164,12 +175,17 @@ export const StaffView: React.FC<Props> = ({
       return;
     }
 
-    if (action === 'notify') {
-      await staffNotifyTicket(ticket.id, 'notified');
-    } else if (action === 'missed') {
-      await staffNotifyTicket(ticket.id, 'missed');
-    } else if (action === 'seat') {
-      await staffFinishTicket(ticket.id, 'seated', ticket.createdAt, 'none');
+    try {
+      if (action === 'notify') {
+        await staffNotifyTicket(ticket.id, 'notified');
+      } else if (action === 'missed') {
+        await staffNotifyTicket(ticket.id, 'missed');
+      } else if (action === 'seat') {
+        await staffFinishTicket(ticket.id, 'seated', ticket.createdAt, 'none');
+      }
+      setActionError('');
+    } catch {
+      setActionError('操作失敗，請再試一次');
     }
   };
 
@@ -180,6 +196,13 @@ export const StaffView: React.FC<Props> = ({
       {/* Top Frozen Alert & Status Zone */}
       <div className="sticky top-[53px] z-30 border-b border-[#E4E0D8] bg-[#F8F7F4]/95 backdrop-blur-md">
         <div className="mx-auto max-w-5xl">
+          {/* Action failure banner */}
+          {actionError && (
+            <div className="bg-red-700 text-white px-4 py-2 text-xs sm:text-sm font-bold leading-snug">
+              ⚠️ {actionError}
+            </div>
+          )}
+
           {/* 1. Remote Reservation Closed Red Banner */}
           {!settings.reservationsOpen && (
             <div className="bg-red-700 text-white px-4 py-2 text-xs sm:text-sm font-bold leading-snug">
@@ -230,9 +253,11 @@ export const StaffView: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() =>
-                    staffAdjustSettings({
-                      maxQueueTables: Math.max(1, settings.maxQueueTables - 1),
-                    })
+                    void runAction(() =>
+                      staffAdjustSettings({
+                        maxQueueTables: Math.max(1, settings.maxQueueTables - 1),
+                      }),
+                    )
                   }
                   className="min-h-[36px] min-w-[36px] rounded-lg border border-[#D6D1C7] bg-white font-bold text-[#1A1917] hover:bg-[#EFECE6]"
                 >
@@ -241,9 +266,11 @@ export const StaffView: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() =>
-                    staffAdjustSettings({
-                      maxQueueTables: Math.min(50, settings.maxQueueTables + 1),
-                    })
+                    void runAction(() =>
+                      staffAdjustSettings({
+                        maxQueueTables: Math.min(50, settings.maxQueueTables + 1),
+                      }),
+                    )
                   }
                   className="min-h-[36px] min-w-[36px] rounded-lg border border-[#D6D1C7] bg-white font-bold text-[#1A1917] hover:bg-[#EFECE6]"
                 >
@@ -253,7 +280,9 @@ export const StaffView: React.FC<Props> = ({
 
               <button
                 type="button"
-                onClick={() => staffAdjustSettings({ queueOpen: !settings.queueOpen })}
+                onClick={() =>
+                  void runAction(() => staffAdjustSettings({ queueOpen: !settings.queueOpen }))
+                }
                 className={`min-h-[36px] px-3 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 ${
                   settings.queueOpen
                     ? 'bg-emerald-700 text-white'
@@ -593,14 +622,18 @@ export const StaffView: React.FC<Props> = ({
                           <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
-                              onClick={() => updateReservationStatus(res.id, 'seated')}
+                              onClick={() =>
+                                void runAction(() => updateReservationStatus(res.id, 'seated'))
+                              }
                               className="min-h-[40px] px-3 rounded-xl bg-[#24211E] text-white text-xs font-bold"
                             >
                               入座
                             </button>
                             <button
                               type="button"
-                              onClick={() => updateReservationStatus(res.id, 'cancelled')}
+                              onClick={() =>
+                                void runAction(() => updateReservationStatus(res.id, 'cancelled'))
+                              }
                               className="min-h-[40px] px-2.5 rounded-xl border border-red-200 bg-white text-red-700 text-xs font-bold"
                             >
                               取消
@@ -971,8 +1004,8 @@ const StaffWalkInModal: React.FC<{
     e.preventDefault();
     setErrMsg('');
     const cleanPhone = normalizePhone(phone);
-    if (cleanPhone.length < 6) {
-      setErrMsg('請填寫客人手機號碼（至少 6 碼）');
+    if (!isValidGuestPhone(cleanPhone)) {
+      setErrMsg('請填寫正確的手機號碼（8～15 碼數字）');
       return;
     }
     if (needsSplit && !acceptedSplit) {
