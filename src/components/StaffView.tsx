@@ -207,8 +207,18 @@ export const StaffView: React.FC<Props> = ({
 
           {/* 3. 1-Second Answer Bar + Capacity Row */}
           <div className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div className="text-xs sm:text-sm font-bold text-[#1A1917] flex items-center gap-2">
-              <span className="text-[#C2410C]">應對速讀：</span>
+            <div
+              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm sm:text-base font-bold ${
+                waitTier.tier === 0
+                  ? 'bg-emerald-600 text-white'
+                  : waitTier.tier === 1
+                    ? 'bg-amber-400 text-[#1A1917]'
+                    : waitTier.tier === 2
+                      ? 'bg-orange-500 text-white'
+                      : 'bg-red-600 text-white'
+              }`}
+            >
+              <span className="text-inherit">應對速讀：</span>
               <span>{waitTier.staffBarText}</span>
             </div>
 
