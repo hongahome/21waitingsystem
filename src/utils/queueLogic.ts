@@ -1,7 +1,19 @@
 import { Timestamp } from 'firebase/firestore';
 import { StoreSettings } from '../types';
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'hongahome@gmail.com';
+// Highest-level administrators (Lin, 2026-12-21: two admins side by side).
+// Keep in sync with isAdmin() in firestore.rules / DRAFT_firestore.rules.
+export const ADMIN_EMAILS: readonly string[] = [
+  'hongahome@gmail.com',
+  'chh306@gmail.com',
+];
+
+export function isAdminEmail(email: string | null | undefined): boolean {
+  return !!email && ADMIN_EMAILS.includes(email.toLowerCase());
+}
+
+// Backwards-compatible alias: the first bootstrapped admin email.
+export const BOOTSTRAPPED_ADMIN_EMAIL = ADMIN_EMAILS[0];
 export const TOTAL_PHYSICAL_TABLES = 9; // 2-top x3, 4-top x6
 
 export function getTodayDateStr(date = new Date()): string {
