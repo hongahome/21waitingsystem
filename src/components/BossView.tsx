@@ -83,6 +83,7 @@ export const BossView: React.FC<Props> = ({
   const [draftStaffEmails, setDraftStaffEmails] = useState<string[]>(privateConfig.staffEmails);
   const [newStaffEmail, setNewStaffEmail] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
+  const [actionError, setActionError] = useState('');
 
   // Analytics state
   const [historyRows, setHistoryRows] = useState<QueueTicketPublic[]>([]);
@@ -174,7 +175,7 @@ export const BossView: React.FC<Props> = ({
       setPinError('');
       setPinInput('');
     } else {
-      setPinError('密碼錯誤（預設為 2121）');
+      setPinError('密碼錯誤，請再試一次');
     }
   };
 
@@ -184,7 +185,12 @@ export const BossView: React.FC<Props> = ({
   };
 
   const handleQuickToggle = async (patch: Partial<StoreSettings>) => {
-    await bossUpdateSettings({ ...settings, ...patch });
+    try {
+      await bossUpdateSettings({ ...settings, ...patch });
+      setActionError('');
+    } catch {
+      setActionError('操作失敗，請再試一次');
+    }
   };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
@@ -194,13 +200,18 @@ export const BossView: React.FC<Props> = ({
       setSaveMessage('後台密碼須為 4～12 碼數字');
       return;
     }
-    await bossUpdateSettings(draftSettings);
-    await bossUpdatePrivateConfig({
-      bossPin: draftPin,
-      staffEmails: draftStaffEmails,
-    });
-    setSaveMessage('所有參數已同步儲存並即時生效');
-    window.setTimeout(() => setSaveMessage(''), 3000);
+    try {
+      await bossUpdateSettings(draftSettings);
+      await bossUpdatePrivateConfig({
+        bossPin: draftPin,
+        staffEmails: draftStaffEmails,
+      });
+      setActionError('');
+      setSaveMessage('所有參數已同步儲存並即時生效');
+      window.setTimeout(() => setSaveMessage(''), 3000);
+    } catch {
+      setActionError('操作失敗，請再試一次');
+    }
   };
 
   const csvCell = (val: unknown): string => {
@@ -310,7 +321,7 @@ export const BossView: React.FC<Props> = ({
             <Lock className="w-6 h-6" />
           </div>
           <h2 className="mt-4 text-lg font-bold text-[#1A1917]">老闆遠端總後台</h2>
-          <p className="mt-1 text-xs text-[#68645D]">輸入後台密碼即可自動記住登入狀態（預設 2121）</p>
+          <p className="mt-1 text-xs text-[#68645D]">輸入後台密碼即可自動記住登入狀態</p>
 
           <input
             type="password"
@@ -352,6 +363,12 @@ export const BossView: React.FC<Props> = ({
               <span>鎖定</span>
             </button>
           </div>
+
+          {actionError && (
+            <div className="rounded-xl bg-red-700 px-4 py-2 text-xs sm:text-sm font-bold text-white">
+              ⚠️ {actionError}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button
@@ -877,7 +894,7 @@ export const BossView: React.FC<Props> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#4A4640] mb-1">
-                    老闆後台密碼（預設 2121）
+                    老闆後台密碼
                   </label>
                   <input
                     type="text"
