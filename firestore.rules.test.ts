@@ -595,3 +595,52 @@ describe('evaluateWaitTier & tier2MinTables Boundary Behavior', () => {
     expect(evaluateWaitTier(2, 3, customLowered).tier).toBe(2);
   });
 });
+
+describe('reservation_load Public Tally Access', () => {
+  const loadPayload = {
+    dateStr: '2026-12-21',
+    entries: {
+      '2026-12-21_R_abc123': { timeStr: '18:30', tables: 2 },
+    },
+    updatedAt: serverTimestamp(),
+  };
+
+  beforeEach(async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'store_private', 'config'), {
+        bossPin: '2121',
+        staffEmails: ['staff1@example.com'],
+        updatedAt: serverTimestamp(),
+      });
+      await setDoc(doc(ctx.firestore(), 'reservation_load', '2026-12-21'), loadPayload);
+    });
+  });
+
+  it('Unauthenticated guest can read reservation_load', async () => {
+    const unauthDb = testEnv.unauthenticatedContext().firestore();
+    await assertSucceeds(getDoc(doc(unauthDb, 'reservation_load', '2026-12-21')));
+  });
+
+  it('Unauthenticated guest cannot write reservation_load', async () => {
+    const unauthDb = testEnv.unauthenticatedContext().firestore();
+    await assertFails(
+      setDoc(doc(unauthDb, 'reservation_load', '2026-12-21'), loadPayload),
+    );
+  });
+
+  it('Staff can write reservation_load', async () => {
+    const staffDb = testEnv.authenticatedContext('staff1', {
+      email: 'staff1@example.com',
+      email_verified: true,
+    }).firestore();
+    await assertSucceeds(
+      setDoc(doc(staffDb, 'reservation_load', '2026-12-21'), {
+        dateStr: '2026-12-21',
+        entries: {
+          '2026-12-21_R_def456': { timeStr: '19:00', tables: 1 },
+        },
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+});
