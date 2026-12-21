@@ -225,6 +225,14 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidReservationLoad(data) {
+      return data.keys().hasAll(['dateStr', 'entries', 'updatedAt']) &&
+        data.keys().hasOnly(['dateStr', 'entries', 'updatedAt']) &&
+        isValidDateStr(data.dateStr) &&
+        data.entries is map && data.entries.size() <= 200 &&
+        data.updatedAt is timestamp;
+    }
+
     function isQueueOpenForGuest() {
       return !exists(/databases/$(database)/documents/store/settings) ||
         get(/databases/$(database)/documents/store/settings).data.queueOpen == true;
@@ -439,6 +447,19 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'finishedAt', 'notes', 'updatedAt'])
           )
         );
+    }
+
+    // Public reservation load tally (numbers only, no PII). Guests read it so
+    // reservations due soon count toward the displayed wait; only staff/admin
+    // maintain it (create/update in the same transactions as the reservation).
+    match /reservation_load/{dateStr} {
+      allow get: if isValidId(dateStr) && isValidDateStr(dateStr);
+      allow list: if false;
+      allow create, update: if isStoreStaff() &&
+        isValidId(dateStr) &&
+        isValidReservationLoad(incoming()) &&
+        incoming().dateStr == dateStr &&
+        incoming().updatedAt == request.time;
     }
   }
 }
