@@ -28,10 +28,37 @@ import {
 } from './types';
 import { isAdminEmail } from './utils/queueLogic';
 
+const MODE_STORAGE_KEY = 'waitingAppMode';
+
+function storeMode(m: AppMode) {
+  try {
+    window.localStorage.setItem(MODE_STORAGE_KEY, m);
+  } catch {
+    // localStorage unavailable (e.g. private browsing) — ignore
+  }
+}
+
+function readStoredMode(): AppMode | null {
+  try {
+    const v = window.localStorage.getItem(MODE_STORAGE_KEY);
+    if (v === 'staff' || v === 'boss' || v === 'guest') return v;
+  } catch {
+    // localStorage unavailable (e.g. private browsing) — ignore
+  }
+  return null;
+}
+
 function getInitialMode(): AppMode {
   const params = new URLSearchParams(window.location.search);
   const m = params.get('mode');
-  if (m === 'staff' || m === 'boss' || m === 'guest') return m;
+  if (m === 'staff' || m === 'boss' || m === 'guest') {
+    // Remember the explicitly requested mode so a home-screen (PWA)
+    // launch without ?mode returns to the same portal.
+    storeMode(m);
+    return m;
+  }
+  const stored = readStoredMode();
+  if (stored === 'staff' || stored === 'boss') return stored;
   return 'guest';
 }
 
@@ -122,6 +149,7 @@ export default function App() {
   };
 
   const handleModeChange = (nextMode: AppMode) => {
+    storeMode(nextMode);
     setMode(nextMode);
     if (nextMode === 'staff' || nextMode === 'boss') {
       setShowPortalSwitcher(true);
