@@ -174,11 +174,18 @@ export const GuestView: React.FC<Props> = ({
     if (!activeTicket) return null;
     const aheadList = activeQueue.filter((t) => t.queueNumber < activeTicket.queueNumber);
     const aheadTables = aheadList.reduce((acc, t) => acc + t.tablesNeeded, 0);
-    const waitInfo = evaluateWaitTier(
+    const rawWaitInfo = evaluateWaitTier(
       aheadList.length + resDueSoon.groups,
       aheadTables + resDueSoon.tables + activeTicket.tablesNeeded,
       settings,
     );
+    // A ticket holder who is first in line is still waiting for a table to
+    // free up, so the tier-0 "no need to queue" copy (meant for the pre-join
+    // banner) is replaced with first-in-line wording here.
+    const waitInfo =
+      rawWaitInfo.tier === 0
+        ? { ...rawWaitInfo, guestMessage: '您是目前第一組，桌位一空出就會通知您' }
+        : rawWaitInfo;
     return {
       aheadGroups: aheadList.length + resDueSoon.groups,
       aheadTables,
