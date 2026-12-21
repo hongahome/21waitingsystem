@@ -715,11 +715,11 @@ export const BossView: React.FC<Props> = ({
               <h4 className="text-sm font-bold text-[#1A1917]">三端專用網址（客人端不會顯示後台入口）</h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                 {[
-                  { label: '客人掃碼端', path: '/?mode=guest' },
-                  { label: '員工控台端', path: '/?mode=staff' },
-                  { label: '老闆後台端', path: '/?mode=boss' },
+                  { label: '客人掃碼端', path: '?mode=guest' },
+                  { label: '員工控台端', path: '?mode=staff' },
+                  { label: '老闆後台端', path: '?mode=boss' },
                 ].map((item) => {
-                  const full = `${window.location.origin}${item.path}`;
+                  const full = `${window.location.origin}${import.meta.env.BASE_URL}${item.path}`;
                   return (
                     <div
                       key={item.path}
