@@ -1,1 +1,444 @@
-cnVsZXNfdmVyc2lvbiA9ICcyJzsKc2VydmljZSBjbG91ZC5maXJlc3RvcmUgewogIG1hdGNoIC9kYXRhYmFzZXMve2RhdGFiYXNlfS9kb2N1bWVudHMgewogICAgLy8gR2xvYmFsIFNhZmV0eSBOZXQKICAgIG1hdGNoIC97ZG9jdW1lbnQ9Kip9IHsKICAgICAgYWxsb3cgcmVhZCwgd3JpdGU6IGlmIGZhbHNlOwogICAgfQoKICAgIC8vIENvcmUgUHJpbWl0aXZlcwogICAgZnVuY3Rpb24gaXNWYWxpZElkKGlkKSB7CiAgICAgIHJldHVybiBpZCBpcyBzdHJpbmcgJiYgaWQuc2l6ZSgpID49IDEgJiYgaWQuc2l6ZSgpIDw9IDEyOCAmJiBpZC5tYXRjaGVzKCdeW2EtekEtWjAtOV9cXC1dKyQnKTsKICAgIH0KCiAgICBmdW5jdGlvbiBpc1ZhbGlkRGF0ZVN0cihkKSB7CiAgICAgIHJldHVybiBkIGlzIHN0cmluZyAmJiBkLnNpemUoKSA9PSAxMCAmJiBkLm1hdGNoZXMoJ15cXGR7NH0tXFxkezJ9LVxcZHsyfSQnKTsKICAgIH0KCiAgICBmdW5jdGlvbiBpbmNvbWluZygpIHsKICAgICAgcmV0dXJuIHJlcXVlc3QucmVzb3VyY2UuZGF0YTsKICAgIH0KCiAgICBmdW5jdGlvbiBleGlzdGluZygpIHsKICAgICAgcmV0dXJuIHJlc291cmNlLmRhdGE7CiAgICB9CgogICAgZnVuY3Rpb24gaXNTaWduZWRJbigpIHsKICAgICAgcmV0dXJuIHJlcXVlc3QuYXV0aCAhPSBudWxsOwogICAgfQoKICAgIGZ1bmN0aW9uIGlzVmVyaWZpZWQoKSB7CiAgICAgIHJldHVybiBpc1NpZ25lZEluKCkgJiYgcmVxdWVzdC5hdXRoLnRva2VuLmVtYWlsX3ZlcmlmaWVkID09IHRydWU7CiAgICB9CgogICAgZnVuY3Rpb24gaXNBZG1pbigpIHsKICAgICAgLy8gVHdvIGhpZ2hlc3QtbGV2ZWwgYWRtaW5pc3RyYXRvcnMgKExpbiwgMjAyNi0xMi0yMSkuCiAgICAgIC8vIEtlZXAgaW4gc3luYyB3aXRoIEFETUlOX0VNQUlMUyBpbiBzcmMvdXRpbHMvcXVldWVMb2dpYy50cy4KICAgICAgcmV0dXJuIGlzVmVyaWZpZWQoKSAmJiByZXF1ZXN0LmF1dGgudG9rZW4uZW1haWwgaW4gWydob25nYWhvbWVAZ21haWwuY29tJywgJ2NoaDMwNkBnbWFpbC5jb20nXTsKICAgIH0KCiAgICBmdW5jdGlvbiBpc1N0b3JlU3RhZmYoKSB7CiAgICAgIHJldHVybiBpc0FkbWluKCkgfHwgKAogICAgICAgIGlzVmVyaWZpZWQoKSAmJgogICAgICAgIGV4aXN0cygvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9zdG9yZV9wcml2YXRlL2NvbmZpZykgJiYKICAgICAgICByZXF1ZXN0LmF1dGgudG9rZW4uZW1haWwubG93ZXIoKSBpbiBnZXQoL2RhdGFiYXNlcy8kKGRhdGFiYXNlKS9kb2N1bWVudHMvc3RvcmVfcHJpdmF0ZS9jb25maWcpLmRhdGEuc3RhZmZFbWFpbHMKICAgICAgKTsKICAgIH0KCiAgICAvLyBWYWxpZGF0aW9uIEJsdWVwcmludHMKICAgIGZ1bmN0aW9uIGlzVmFsaWRTdG9yZVNldHRpbmdzKGRhdGEpIHsKICAgICAgcmV0dXJuIGRhdGEua2V5cygpLmhhc0FsbChbCiAgICAgICAgJ3F1ZXVlT3BlbicsICdyZXNlcnZhdGlvbnNPcGVuJywgJ21heFF1ZXVlVGFibGVzJywgJ21heFBhcnR5U2l6ZVBlclNjYW4nLAogICAgICAgICdzcGxpdFRhYmxlVGhyZXNob2xkJywgJ3RpZXIxTWF4VGFibGVzJywgJ3RpZXIyTWluVGFibGVzJywgJ3RpZXIyTWludXRlcycsCiAgICAgICAgJ3RpZXIzTWluVGFibGVzJywgJ3RpZXIzTWludXRlcycsICdjYWxsSG9sZE1pbnV0ZXMnLCAnY3V0b2ZmVGltZScsCiAgICAgICAgJ2JlZm9yZUN1dG9mZk1heFRhYmxlc1BlckhvdXInLCAnYWZ0ZXJDdXRvZmZNYXhUYWJsZXNQZXJIb3VyJywKICAgICAgICAnaG9sZEFsZXJ0TWludXRlcycsICdyZXNlcnZhdGlvbkxhdGVNaW51dGVzJywgJ3VwZGF0ZWRBdCcKICAgICAgXSkgJiYKICAgICAgZGF0YS5rZXlzKCkuaGFzT25seShbCiAgICAgICAgJ3F1ZXVlT3BlbicsICdyZXNlcnZhdGlvbnNPcGVuJywgJ21heFF1ZXVlVGFibGVzJywgJ21heFBhcnR5U2l6ZVBlclNjYW4nLAogICAgICAgICdzcGxpdFRhYmxlVGhyZXNob2xkJywgJ3RpZXIxTWF4VGFibGVzJywgJ3RpZXIyTWluVGFibGVzJywgJ3RpZXIyTWludXRlcycsCiAgICAgICAgJ3RpZXIzTWluVGFibGVzJywgJ3RpZXIzTWludXRlcycsICdjYWxsSG9sZE1pbnV0ZXMnLCAnY3V0b2ZmVGltZScsCiAgICAgICAgJ2JlZm9yZUN1dG9mZk1heFRhYmxlc1BlckhvdXInLCAnYWZ0ZXJDdXRvZmZNYXhUYWJsZXNQZXJIb3VyJywKICAgICAgICAnaG9sZEFsZXJ0TWludXRlcycsICdyZXNlcnZhdGlvbkxhdGVNaW51dGVzJywgJ3ByZU9yZGVyVXJsJywgJ3VwZGF0ZWRBdCcKICAgICAgXSkgJiYKICAgICAgZGF0YS5xdWV1ZU9wZW4gaXMgYm9vbCAmJgogICAgICBkYXRhLnJlc2VydmF0aW9uc09wZW4gaXMgYm9vbCAmJgogICAgICBkYXRhLm1heFF1ZXVlVGFibGVzIGlzIG51bWJlciAmJiBkYXRhLm1heFF1ZXVlVGFibGVzID49IDEgJiYgZGF0YS5tYXhRdWV1ZVRhYmxlcyA8PSA1MCAmJgogICAgICBkYXRhLm1heFBhcnR5U2l6ZVBlclNjYW4gaXMgbnVtYmVyICYmIGRhdGEubWF4UGFydHlTaXplUGVyU2NhbiA+PSAxICYmIGRhdGEubWF4UGFydHlTaXplUGVyU2NhbiA8PSAyMCAmJgogICAgICBkYXRhLnNwbGl0VGFibGVUaHJlc2hvbGQgaXMgbnVtYmVyICYmIGRhdGEuc3BsaXRUYWJsZVRocmVzaG9sZCA+PSAyICYmIGRhdGEuc3BsaXRUYWJsZVRocmVzaG9sZCA8PSAxMiAmJgogICAgICBkYXRhLnRpZXIxTWF4VGFibGVzIGlzIG51bWJlciAmJiBkYXRhLnRpZXIxTWF4VGFibGVzID49IDAgJiYgZGF0YS50aWVyMU1heFRhYmxlcyA8PSAyMCAmJgogICAgICBkYXRhLnRpZXIyTWluVGFibGVzIGlzIG51bWJlciAmJiBkYXRhLnRpZXIyTWluVGFibGVzID49IDEgJiYgZGF0YS50aWVyMk1pblRhYmxlcyA8PSAzMCAmJgogICAgICBkYXRhLnRpZXIyTWludXRlcyBpcyBudW1iZXIgJiYgZGF0YS50aWVyMk1pbnV0ZXMgPj0gNSAmJiBkYXRhLnRpZXIyTWludXRlcyA8PSAxODAgJiYKICAgICAgZGF0YS50aWVyM01pblRhYmxlcyBpcyBudW1iZXIgJiYgZGF0YS50aWVyM01pblRhYmxlcyA+PSAxICYmIGRhdGEudGllcjNNaW5UYWJsZXMgPD0gNDAgJiYKICAgICAgZGF0YS50aWVyM01pbnV0ZXMgaXMgbnVtYmVyICYmIGRhdGEudGllcjNNaW51dGVzID49IDUgJiYgZGF0YS50aWVyM01pbnV0ZXMgPD0gMjQwICYmCiAgICAgIGRhdGEuY2FsbEhvbGRNaW51dGVzIGlzIG51bWJlciAmJiBkYXRhLmNhbGxIb2xkTWludXRlcyA+PSAxICYmIGRhdGEuY2FsbEhvbGRNaW51dGVzIDw9IDMwICYmCiAgICAgIGRhdGEuY3V0b2ZmVGltZSBpcyBzdHJpbmcgJiYgZGF0YS5jdXRvZmZUaW1lLnNpemUoKSA9PSA1ICYmIGRhdGEuY3V0b2ZmVGltZS5tYXRjaGVzKCdeXFxkezJ9OlxcZHsyfSQnKSAmJgogICAgICBkYXRhLmJlZm9yZUN1dG9mZk1heFRhYmxlc1BlckhvdXIgaXMgbnVtYmVyICYmIGRhdGEuYmVmb3JlQ3V0b2ZmTWF4VGFibGVzUGVySG91ciA+PSAwICYmIGRhdGEuYmVmb3JlQ3V0b2ZmTWF4VGFibGVzUGVySG91ciA8PSAyMCAmJgogICAgICBkYXRhLmFmdGVyQ3V0b2ZmTWF4VGFibGVzUGVySG91ciBpcyBudW1iZXIgJiYgZGF0YS5hZnRlckN1dG9mZk1heFRhYmxlc1BlckhvdXIgPj0gMCAmJiBkYXRhLmFmdGVyQ3V0b2ZmTWF4VGFibGVzUGVySG91ciA8PSAyMCAmJgogICAgICBkYXRhLmhvbGRBbGVydE1pbnV0ZXMgaXMgbnVtYmVyICYmIGRhdGEuaG9sZEFsZXJ0TWludXRlcyA+PSA1ICYmIGRhdGEuaG9sZEFsZXJ0TWludXRlcyA8PSAxMjAgJiYKICAgICAgZGF0YS5yZXNlcnZhdGlvbkxhdGVNaW51dGVzIGlzIG51bWJlciAmJiBkYXRhLnJlc2VydmF0aW9uTGF0ZU1pbnV0ZXMgPj0gMSAmJiBkYXRhLnJlc2VydmF0aW9uTGF0ZU1pbnV0ZXMgPD0gNjAgJiYKICAgICAgKCEoJ3ByZU9yZGVyVXJsJyBpbiBkYXRhKSB8fCAoZGF0YS5wcmVPcmRlclVybCBpcyBzdHJpbmcgJiYgZGF0YS5wcmVPcmRlclVybC5zaXplKCkgPD0gNTAwKSkgJiYKICAgICAgZGF0YS51cGRhdGVkQXQgaXMgdGltZXN0YW1wOwogICAgfQoKICAgIGZ1bmN0aW9uIGlzVmFsaWRTdGFmZkVtYWlsQXQoZW1haWxzLCBpZHgpIHsKICAgICAgcmV0dXJuIGVtYWlscy5zaXplKCkgPD0gaWR4IHx8ICgKICAgICAgICBlbWFpbHNbaWR4XSBpcyBzdHJpbmcgJiYKICAgICAgICBlbWFpbHNbaWR4XS5zaXplKCkgPj0gMyAmJgogICAgICAgIGVtYWlsc1tpZHhdLnNpemUoKSA8PSAxMjAgJiYKICAgICAgICBlbWFpbHNbaWR4XS5tYXRjaGVzKCdeW15cXHNAXStAW15cXHNAXStcXC5bXlxcc0BdKyQnKQogICAgICApOwogICAgfQoKICAgIGZ1bmN0aW9uIGlzVmFsaWRTdG9yZVByaXZhdGUoZGF0YSkgewogICAgICByZXR1cm4gZGF0YS5rZXlzKCkuaGFzQWxsKFsnYm9zc1BpbicsICdzdGFmZkVtYWlscycsICd1cGRhdGVkQXQnXSkgJiYKICAgICAgICBkYXRhLmtleXMoKS5oYXNPbmx5KFsnYm9zc1BpbicsICdzdGFmZkVtYWlscycsICd1cGRhdGVkQXQnXSkgJiYKICAgICAgICBkYXRhLmJvc3NQaW4gaXMgc3RyaW5nICYmIGRhdGEuYm9zc1Bpbi5zaXplKCkgPj0gNCAmJiBkYXRhLmJvc3NQaW4uc2l6ZSgpIDw9IDEyICYmIGRhdGEuYm9zc1Bpbi5tYXRjaGVzKCdeWzAtOV0rJCcpICYmCiAgICAgICAgZGF0YS5zdGFmZkVtYWlscyBpcyBsaXN0ICYmIGRhdGEuc3RhZmZFbWFpbHMuc2l6ZSgpIDw9IDIwICYmCiAgICAgICAgaXNWYWxpZFN0YWZmRW1haWxBdChkYXRhLnN0YWZmRW1haWxzLCAwKSAmJgogICAgICAgIGlzVmFsaWRTdGFmZkVtYWlsQXQoZGF0YS5zdGFmZkVtYWlscywgMSkgJiYKICAgICAgICBpc1ZhbGlkU3RhZmZFbWFpbEF0KGRhdGEuc3RhZmZFbWFpbHMsIDIpICYmCiAgICAgICAgaXNWYWxpZFN0YWZmRW1haWxBdChkYXRhLnN0YWZmRW1haWxzLCAzKSAmJgogICAgICAgIGlzVmFsaWRTdGFmZkVtYWlsQXQoZGF0YS5zdGFmZkVtYWlscywgNCkgJiYKICAgICAgICBpc1ZhbGlkU3RhZmZFbWFpbEF0KGRhdGEuc3RhZmZFbWFpbHMsIDUpICYmCiAgICAgICAgaXNWYWxpZFN0YWZmRW1haWxBdChkYXRhLnN0YWZmRW1haWxzLCA2KSAmJgogICAgICAgIGlzVmFsaWRTdGFmZkVtYWlsQXQoZGF0YS5zdGFmZkVtYWlscywgNykgJiYKICAgICAgICBpc1ZhbGlkU3RhZmZFbWFpbEF0KGRhdGEuc3RhZmZFbWFpbHMsIDgpICYmCiAgICAgICAgaXNWYWxpZFN0YWZmRW1haWxBdChkYXRhLnN0YWZmRW1haWxzLCA5KSAmJgogICAgICAgIGlzVmFsaWRTdGFmZkVtYWlsQXQoZGF0YS5zdGFmZkVtYWlscywgMTApICYmCiAgICAgICAgaXNWYWxpZFN0YWZmRW1haWxBdChkYXRhLnN0YWZmRW1haWxzLCAxMSkgJiYKICAgICAgICBpc1ZhbGlkU3RhZmZFbWFpbEF0KGRhdGEuc3RhZmZFbWFpbHMsIDEyKSAmJgogICAgICAgIGlzVmFsaWRTdGFmZkVtYWlsQXQoZGF0YS5zdGFmZkVtYWlscywgMTMpICYmCiAgICAgICAgaXNWYWxpZFN0YWZmRW1haWxBdChkYXRhLnN0YWZmRW1haWxzLCAxNCkgJiYKICAgICAgICBpc1ZhbGlkU3RhZmZFbWFpbEF0KGRhdGEuc3RhZmZFbWFpbHMsIDE1KSAmJgogICAgICAgIGlzVmFsaWRTdGFmZkVtYWlsQXQoZGF0YS5zdGFmZkVtYWlscywgMTYpICYmCiAgICAgICAgaXNWYWxpZFN0YWZmRW1haWxBdChkYXRhLnN0YWZmRW1haWxzLCAxNykgJiYKICAgICAgICBpc1ZhbGlkU3RhZmZFbWFpbEF0KGRhdGEuc3RhZmZFbWFpbHMsIDE4KSAmJgogICAgICAgIGlzVmFsaWRTdGFmZkVtYWlsQXQoZGF0YS5zdGFmZkVtYWlscywgMTkpICYmCiAgICAgICAgZGF0YS51cGRhdGVkQXQgaXMgdGltZXN0YW1wOwogICAgfQoKICAgIGZ1bmN0aW9uIGlzVmFsaWREYWlseUNvdW50ZXIoZGF0YSkgewogICAgICByZXR1cm4gZGF0YS5rZXlzKCkuaGFzQWxsKFsnZGF0ZVN0cicsICdsYXN0TnVtYmVyJywgJ3VwZGF0ZWRBdCddKSAmJgogICAgICAgIGRhdGEua2V5cygpLmhhc09ubHkoWydkYXRlU3RyJywgJ2xhc3ROdW1iZXInLCAndXBkYXRlZEF0J10pICYmCiAgICAgICAgaXNWYWxpZERhdGVTdHIoZGF0YS5kYXRlU3RyKSAmJgogICAgICAgIGRhdGEubGFzdE51bWJlciBpcyBudW1iZXIgJiYgZGF0YS5sYXN0TnVtYmVyID49IDEgJiYgZGF0YS5sYXN0TnVtYmVyIDw9IDk5OTkgJiYKICAgICAgICBkYXRhLnVwZGF0ZWRBdCBpcyB0aW1lc3RhbXA7CiAgICB9CgogICAgZnVuY3Rpb24gaXNWYWxpZFF1ZXVlUHVibGljKGRhdGEpIHsKICAgICAgcmV0dXJuIGRhdGEua2V5cygpLmhhc0FsbChbCiAgICAgICAgJ2lkJywgJ2RhdGVTdHInLCAncXVldWVOdW1iZXInLCAncGFydHlTaXplJywgJ3RhYmxlc05lZWRlZCcsICdjaGlsZENoYWlycycsCiAgICAgICAgJ2FoZWFkVGFibGVzQXRKb2luJywgJ3N0YXR1cycsICdzb3VyY2UnLCAnYWNjZXB0ZWRTcGxpdFRhYmxlJywgJ2FjY2VwdGVkTG9uZ1dhaXQnLAogICAgICAgICdmb3JjZVVubG9ja2VkJywgJ2NhbmNlbGxlZEJ5JywgJ2d1ZXN0Q2FuY2VsRGlzbWlzc2VkJywgJ2NhbmNlbFNlY3JldEhhc2gnLAogICAgICAgICdjcmVhdGVkQXQnLCAndXBkYXRlZEF0JwogICAgICBdKSAmJgogICAgICBkYXRhLmtleXMoKS5oYXNPbmx5KFsKICAgICAgICAnaWQnLCAnZGF0ZVN0cicsICdxdWV1ZU51bWJlcicsICdwYXJ0eVNpemUnLCAndGFibGVzTmVlZGVkJywgJ2NoaWxkQ2hhaXJzJywKICAgICAgICAnYWhlYWRUYWJsZXNBdEpvaW4nLCAnc3RhdHVzJywgJ3NvdXJjZScsICdhY2NlcHRlZFNwbGl0VGFibGUnLCAnYWNjZXB0ZWRMb25nV2FpdCcsCiAgICAgICAgJ2ZvcmNlVW5sb2NrZWQnLCAnY2FuY2VsbGVkQnknLCAnZ3Vlc3RDYW5jZWxEaXNtaXNzZWQnLCAnY2FuY2VsU2VjcmV0SGFzaCcsCiAgICAgICAgJ2NhbmNlbFRva2VuVXNlZCcsICdwcmVPcmRlcmVkQXQnLCAncHJlT3JkZXJlZEJ5JywKICAgICAgICAnY3JlYXRlZEF0JywgJ25vdGlmaWVkQXQnLCAnZmluaXNoZWRBdCcsICdhY3R1YWxXYWl0TWludXRlcycsICd1cGRhdGVkQXQnCiAgICAgIF0pICYmCiAgICAgIGlzVmFsaWRJZChkYXRhLmlkKSAmJgogICAgICBpc1ZhbGlkRGF0ZVN0cihkYXRhLmRhdGVTdHIpICYmCiAgICAgIGRhdGEucXVldWVOdW1iZXIgaXMgbnVtYmVyICYmIGRhdGEucXVldWVOdW1iZXIgPj0gMSAmJiBkYXRhLnF1ZXVlTnVtYmVyIDw9IDk5OTkgJiYKICAgICAgZGF0YS5wYXJ0eVNpemUgaXMgbnVtYmVyICYmIGRhdGEucGFydHlTaXplID49IDEgJiYgZGF0YS5wYXJ0eVNpemUgPD0gNDAgJiYKICAgICAgZGF0YS50YWJsZXNOZWVkZWQgaXMgbnVtYmVyICYmIGRhdGEudGFibGVzTmVlZGVkID49IDEgJiYgZGF0YS50YWJsZXNOZWVkZWQgPD0gMTUgJiYKICAgICAgZGF0YS5jaGlsZENoYWlycyBpcyBudW1iZXIgJiYgZGF0YS5jaGlsZENoYWlycyA+PSAwICYmIGRhdGEuY2hpbGRDaGFpcnMgPD0gMTUgJiYKICAgICAgZGF0YS5haGVhZFRhYmxlc0F0Sm9pbiBpcyBudW1iZXIgJiYgZGF0YS5haGVhZFRhYmxlc0F0Sm9pbiA+PSAwICYmIGRhdGEuYWhlYWRUYWJsZXNBdEpvaW4gPD0gMjAwICYmCiAgICAgIGRhdGEuc3RhdHVzIGluIFsnd2FpdGluZycsICdub3RpZmllZCcsICdtaXNzZWQnLCAnc2VhdGVkJywgJ2NhbmNlbGxlZCddICYmCiAgICAgIGRhdGEuc291cmNlIGluIFsnZ3Vlc3QnLCAnc3RhZmYnXSAmJgogICAgICBkYXRhLmFjY2VwdGVkU3BsaXRUYWJsZSBpcyBib29sICYmCiAgICAgIGRhdGEuYWNjZXB0ZWRMb25nV2FpdCBpcyBib29sICYmCiAgICAgIGRhdGEuZm9yY2VVbmxvY2tlZCBpcyBib29sICYmCiAgICAgIGRhdGEuY2FuY2VsbGVkQnkgaW4gWydub25lJywgJ2d1ZXN0JywgJ3N0YWZmJywgJ2Jvc3MnXSAmJgogICAgICBkYXRhLmd1ZXN0Q2FuY2VsRGlzbWlzc2VkIGlzIGJvb2wgJiYKICAgICAgZGF0YS5jYW5jZWxTZWNyZXRIYXNoIGlzIGJ5dGVzICYmIGRhdGEuY2FuY2VsU2VjcmV0SGFzaC5zaXplKCkgPT0gMzIgJiYKICAgICAgKCEoJ2NhbmNlbFRva2VuVXNlZCcgaW4gZGF0YSkgfHwgKGRhdGEuY2FuY2VsVG9rZW5Vc2VkIGlzIHN0cmluZyAmJiBkYXRhLmNhbmNlbFRva2VuVXNlZC5zaXplKCkgPD0gNjQpKSAmJgogICAgICAoISgncHJlT3JkZXJlZEF0JyBpbiBkYXRhKSB8fCBkYXRhLnByZU9yZGVyZWRBdCA9PSBudWxsIHx8IGRhdGEucHJlT3JkZXJlZEF0IGlzIHRpbWVzdGFtcCkgJiYKICAgICAgKCEoJ3ByZU9yZGVyZWRCeScgaW4gZGF0YSkgfHwgZGF0YS5wcmVPcmRlcmVkQnkgPT0gbnVsbCB8fCBkYXRhLnByZU9yZGVyZWRCeSBpbiBbJ2d1ZXN0JywgJ3N0YWZmJ10pICYmCiAgICAgIGRhdGEuY3JlYXRlZEF0IGlzIHRpbWVzdGFtcCAmJgogICAgICAoISgnbm90aWZpZWRBdCcgaW4gZGF0YSkgfHwgZGF0YS5ub3RpZmllZEF0ID09IG51bGwgfHwgZGF0YS5ub3RpZmllZEF0IGlzIHRpbWVzdGFtcCkgJiYKICAgICAgKCEoJ2ZpbmlzaGVkQXQnIGluIGRhdGEpIHx8IGRhdGEuZmluaXNoZWRBdCA9PSBudWxsIHx8IGRhdGEuZmluaXNoZWRBdCBpcyB0aW1lc3RhbXApICYmCiAgICAgICghKCdhY3R1YWxXYWl0TWludXRlcycgaW4gZGF0YSkgfHwgZGF0YS5hY3R1YWxXYWl0TWludXRlcyA9PSBudWxsIHx8IChkYXRhLmFjdHVhbFdhaXRNaW51dGVzIGlzIG51bWJlciAmJiBkYXRhLmFjdHVhbFdhaXRNaW51dGVzID49IDAgJiYgZGF0YS5hY3R1YWxXYWl0TWludXRlcyA8PSAxNDQwKSkgJiYKICAgICAgZGF0YS51cGRhdGVkQXQgaXMgdGltZXN0YW1wOwogICAgfQoKICAgIGZ1bmN0aW9uIGlzVmFsaWRRdWV1ZVByaXZhdGUoZGF0YSkgewogICAgICByZXR1cm4gZGF0YS5rZXlzKCkuaGFzQWxsKFsndGlja2V0SWQnLCAnZGF0ZVN0cicsICdwaG9uZScsICdjdXN0b21lck5hbWUnLCAnbm90ZXMnLCAnY3JlYXRlZEF0JywgJ3VwZGF0ZWRBdCddKSAmJgogICAgICAgIGRhdGEua2V5cygpLmhhc09ubHkoWyd0aWNrZXRJZCcsICdkYXRlU3RyJywgJ3Bob25lJywgJ2N1c3RvbWVyTmFtZScsICdub3RlcycsICdjcmVhdGVkQXQnLCAndXBkYXRlZEF0J10pICYmCiAgICAgICAgaXNWYWxpZElkKGRhdGEudGlja2V0SWQpICYmCiAgICAgICAgaXNWYWxpZERhdGVTdHIoZGF0YS5kYXRlU3RyKSAmJgogICAgICAgIGRhdGEucGhvbmUgaXMgc3RyaW5nICYmIGRhdGEucGhvbmUuc2l6ZSgpID49IDYgJiYgZGF0YS5waG9uZS5zaXplKCkgPD0gMjAgJiYKICAgICAgICBkYXRhLmN1c3RvbWVyTmFtZSBpcyBzdHJpbmcgJiYgZGF0YS5jdXN0b21lck5hbWUuc2l6ZSgpIDw9IDQwICYmCiAgICAgICAgZGF0YS5ub3RlcyBpcyBzdHJpbmcgJiYgZGF0YS5ub3Rlcy5zaXplKCkgPD0gMjAwICYmCiAgICAgICAgZGF0YS5jcmVhdGVkQXQgaXMgdGltZXN0YW1wICYmCiAgICAgICAgZGF0YS51cGRhdGVkQXQgaXMgdGltZXN0YW1wOwogICAgfQoKICAgIGZ1bmN0aW9uIGlzVmFsaWRQaG9uZUxvb2t1cChkYXRhKSB7CiAgICAgIHJldHVybiBkYXRhLmtleXMoKS5oYXNBbGwoWyd0aWNrZXRJZCcsICdkYXRlU3RyJywgJ3F1ZXVlTnVtYmVyJywgJ2NhbmNlbFNlY3JldCcsICd1cGRhdGVkQXQnXSkgJiYKICAgICAgICBkYXRhLmtleXMoKS5oYXNPbmx5KFsndGlja2V0SWQnLCAnZGF0ZVN0cicsICdxdWV1ZU51bWJlcicsICdjYW5jZWxTZWNyZXQnLCAndXBkYXRlZEF0J10pICYmCiAgICAgICAgaXNWYWxpZElkKGRhdGEudGlja2V0SWQpICYmCiAgICAgICAgaXNWYWxpZERhdGVTdHIoZGF0YS5kYXRlU3RyKSAmJgogICAgICAgIGRhdGEucXVldWVOdW1iZXIgaXMgbnVtYmVyICYmIGRhdGEucXVldWVOdW1iZXIgPj0gMSAmJiBkYXRhLnF1ZXVlTnVtYmVyIDw9IDk5OTkgJiYKICAgICAgICBkYXRhLmNhbmNlbFNlY3JldCBpcyBzdHJpbmcgJiYgZGF0YS5jYW5jZWxTZWNyZXQuc2l6ZSgpID49IDE2ICYmIGRhdGEuY2FuY2VsU2VjcmV0LnNpemUoKSA8PSA2NCAmJgogICAgICAgIGRhdGEudXBkYXRlZEF0IGlzIHRpbWVzdGFtcDsKICAgIH0KCiAgICBmdW5jdGlvbiBpc1ZhbGlkUmVzZXJ2YXRpb24oZGF0YSkgewogICAgICByZXR1cm4gZGF0YS5rZXlzKCkuaGFzQWxsKFsKICAgICAgICAnaWQnLCAnZGF0ZVN0cicsICd0aW1lU3RyJywgJ2N1c3RvbWVyTmFtZScsICdwaG9uZScsICdwYXJ0eVNpemUnLAogICAgICAgICd0YWJsZXNOZWVkZWQnLCAnY2hpbGRDaGFpcnMnLCAnbm90ZXMnLCAnYWNjZXB0ZWRTcGxpdFRhYmxlJywKICAgICAgICAnaXNPdmVyYm9va2VkJywgJ2lzQm9zc092ZXJyaWRlJywgJ3N0YXR1cycsICdjcmVhdGVkQXQnLCAndXBkYXRlZEF0JwogICAgICBdKSAmJgogICAgICBkYXRhLmtleXMoKS5oYXNPbmx5KFsKICAgICAgICAnaWQnLCAnZGF0ZVN0cicsICd0aW1lU3RyJywgJ2N1c3RvbWVyTmFtZScsICdwaG9uZScsICdwYXJ0eVNpemUnLAogICAgICAgICd0YWJsZXNOZWVkZWQnLCAnY2hpbGRDaGFpcnMnLCAnbm90ZXMnLCAnYWNjZXB0ZWRTcGxpdFRhYmxlJywKICAgICAgICAnaXNPdmVyYm9va2VkJywgJ2lzQm9zc092ZXJyaWRlJywgJ3N0YXR1cycsICdjcmVhdGVkQXQnLCAnZmluaXNoZWRBdCcsICd1cGRhdGVkQXQnCiAgICAgIF0pICYmCiAgICAgIGlzVmFsaWRJZChkYXRhLmlkKSAmJgogICAgICBpc1ZhbGlkRGF0ZVN0cihkYXRhLmRhdGVTdHIpICYmCiAgICAgIGRhdGEudGltZVN0ciBpcyBzdHJpbmcgJiYgZGF0YS50aW1lU3RyLnNpemUoKSA9PSA1ICYmIGRhdGEudGltZVN0ci5tYXRjaGVzKCdeXFxkezJ9OlxcZHsyfSQnKSAmJgogICAgICBkYXRhLmN1c3RvbWVyTmFtZSBpcyBzdHJpbmcgJiYgZGF0YS5jdXN0b21lck5hbWUuc2l6ZSgpIDw9IDQwICYmCiAgICAgIGRhdGEucGhvbmUgaXMgc3RyaW5nICYmIGRhdGEucGhvbmUuc2l6ZSgpID49IDYgJiYgZGF0YS5waG9uZS5zaXplKCkgPD0gMjAgJiYKICAgICAgZGF0YS5wYXJ0eVNpemUgaXMgbnVtYmVyICYmIGRhdGEucGFydHlTaXplID49IDEgJiYgZGF0YS5wYXJ0eVNpemUgPD0gNDAgJiYKICAgICAgZGF0YS50YWJsZXNOZWVkZWQgaXMgbnVtYmVyICYmIGRhdGEudGFibGVzTmVlZGVkID49IDEgJiYgZGF0YS50YWJsZXNOZWVkZWQgPD0gMTUgJiYKICAgICAgZGF0YS5jaGlsZENoYWlycyBpcyBudW1iZXIgJiYgZGF0YS5jaGlsZENoYWlycyA+PSAwICYmIGRhdGEuY2hpbGRDaGFpcnMgPD0gMTUgJiYKICAgICAgZGF0YS5ub3RlcyBpcyBzdHJpbmcgJiYgZGF0YS5ub3Rlcy5zaXplKCkgPD0gMjAwICYmCiAgICAgIGRhdGEuYWNjZXB0ZWRTcGxpdFRhYmxlIGlzIGJvb2wgJiYKICAgICAgZGF0YS5pc092ZXJib29rZWQgaXMgYm9vbCAmJgogICAgICBkYXRhLmlzQm9zc092ZXJyaWRlIGlzIGJvb2wgJiYKICAgICAgZGF0YS5zdGF0dXMgaW4gWydjb25maXJtZWQnLCAnc2VhdGVkJywgJ2NhbmNlbGxlZCddICYmCiAgICAgIGRhdGEuY3JlYXRlZEF0IGlzIHRpbWVzdGFtcCAmJgogICAgICAoISgnZmluaXNoZWRBdCcgaW4gZGF0YSkgfHwgZGF0YS5maW5pc2hlZEF0ID09IG51bGwgfHwgZGF0YS5maW5pc2hlZEF0IGlzIHRpbWVzdGFtcCkgJiYKICAgICAgZGF0YS51cGRhdGVkQXQgaXMgdGltZXN0YW1wOwogICAgfQoKICAgIGZ1bmN0aW9uIGlzVmFsaWRSZXNlcnZhdGlvbkhvdXJDb3VudChkYXRhKSB7CiAgICAgIHJldHVybiBkYXRhLmtleXMoKS5oYXNBbGwoWydkYXRlU3RyJywgJ2hvdXJCdWNrZXQnLCAnY29uZmlybWVkVGFibGVzJywgJ3VwZGF0ZWRBdCddKSAmJgogICAgICAgIGRhdGEua2V5cygpLmhhc09ubHkoWydkYXRlU3RyJywgJ2hvdXJCdWNrZXQnLCAnY29uZmlybWVkVGFibGVzJywgJ3VwZGF0ZWRBdCddKSAmJgogICAgICAgIGlzVmFsaWREYXRlU3RyKGRhdGEuZGF0ZVN0cikgJiYKICAgICAgICBkYXRhLmhvdXJCdWNrZXQgaXMgc3RyaW5nICYmIGRhdGEuaG91ckJ1Y2tldC5zaXplKCkgPT0gMiAmJiBkYXRhLmhvdXJCdWNrZXQubWF0Y2hlcygnXlxcZHsyfSQnKSAmJgogICAgICAgIGRhdGEuY29uZmlybWVkVGFibGVzIGlzIG51bWJlciAmJiBkYXRhLmNvbmZpcm1lZFRhYmxlcyA+PSAwICYmIGRhdGEuY29uZmlybWVkVGFibGVzIDw9IDEwMCAmJgogICAgICAgIGRhdGEudXBkYXRlZEF0IGlzIHRpbWVzdGFtcDsKICAgIH0KCiAgICBmdW5jdGlvbiBpc1F1ZXVlT3BlbkZvckd1ZXN0KCkgewogICAgICByZXR1cm4gIWV4aXN0cygvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9zdG9yZS9zZXR0aW5ncykgfHwKICAgICAgICBnZXQoL2RhdGFiYXNlcy8kKGRhdGFiYXNlKS9kb2N1bWVudHMvc3RvcmUvc2V0dGluZ3MpLmRhdGEucXVldWVPcGVuID09IHRydWU7CiAgICB9CgogICAgLy8gQ29ubmVjdGlvbiB0ZXN0IGVuZHBvaW50CiAgICBtYXRjaCAvdGVzdC9jb25uZWN0aW9uIHsKICAgICAgYWxsb3cgZ2V0OiBpZiB0cnVlOwogICAgfQoKICAgIC8vIFB1YmxpYyBzdG9yZSBzZXR0aW5ncyAobm8gUElJIG9yIFBJTikKICAgIG1hdGNoIC9zdG9yZS9zZXR0aW5ncyB7CiAgICAgIGFsbG93IGdldDogaWYgdHJ1ZTsKICAgICAgYWxsb3cgbGlzdDogaWYgZmFsc2U7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgaXNBZG1pbigpICYmCiAgICAgICAgaXNWYWxpZFN0b3JlU2V0dGluZ3MoaW5jb21pbmcoKSkgJiYKICAgICAgICBpbmNvbWluZygpLnVwZGF0ZWRBdCA9PSByZXF1ZXN0LnRpbWU7CiAgICAgIGFsbG93IHVwZGF0ZTogaWYgaXNWYWxpZFN0b3JlU2V0dGluZ3MoaW5jb21pbmcoKSkgJiYKICAgICAgICBpbmNvbWluZygpLnVwZGF0ZWRBdCA9PSByZXF1ZXN0LnRpbWUgJiYgKAogICAgICAgICAgaXNBZG1pbigpIHx8ICgKICAgICAgICAgICAgaXNTdG9yZVN0YWZmKCkgJiYKICAgICAgICAgICAgaW5jb21pbmcoKS5kaWZmKGV4aXN0aW5nKCkpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWydxdWV1ZU9wZW4nLCAnbWF4UXVldWVUYWJsZXMnLCAndXBkYXRlZEF0J10pCiAgICAgICAgICApCiAgICAgICAgKTsKICAgIH0KCiAgICAvLyBSZXN0cmljdGVkIHN0b3JlIGNvbmZpZyAoUElOICYgc3RhZmYgbGlzdCkKICAgIG1hdGNoIC9zdG9yZV9wcml2YXRlL2NvbmZpZyB7CiAgICAgIGFsbG93IGdldDogaWYgaXNTdG9yZVN0YWZmKCk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGZhbHNlOwogICAgICBhbGxvdyBjcmVhdGUsIHVwZGF0ZTogaWYgaXNBZG1pbigpICYmCiAgICAgICAgaXNWYWxpZFN0b3JlUHJpdmF0ZShpbmNvbWluZygpKSAmJgogICAgICAgIGluY29taW5nKCkudXBkYXRlZEF0ID09IHJlcXVlc3QudGltZTsKICAgIH0KCiAgICAvLyBEYWlseSBzZXF1ZW50aWFsIGNvdW50ZXJzCiAgICBtYXRjaCAvZGFpbHlfY291bnRlcnMve2RhdGVTdHJ9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBpc1ZhbGlkRGF0ZVN0cihkYXRlU3RyKTsKICAgICAgYWxsb3cgbGlzdDogaWYgZmFsc2U7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgaXNWYWxpZERhdGVTdHIoZGF0ZVN0cikgJiYKICAgICAgICBpc1ZhbGlkRGFpbHlDb3VudGVyKGluY29taW5nKCkpICYmCiAgICAgICAgaW5jb21pbmcoKS5kYXRlU3RyID09IGRhdGVTdHIgJiYKICAgICAgICAvLyBDb3VudGVyIGlzIGNyZWF0ZWQgYXRvbWljYWxseSB3aXRoIHRoZSBkYXkncyBmaXJzdCB0aWNrZXQsIHdob3NlIG51bWJlciBpcwogICAgICAgIC8vIERBSUxZX0ZJUlNUX1FVRVVFX05VTUJFUiAoMjEpIGluIHNyYy91dGlscy9xdWV1ZUxvZ2ljLnRzLgogICAgICAgIGluY29taW5nKCkubGFzdE51bWJlciA9PSAyMSAmJgogICAgICAgIGluY29taW5nKCkudXBkYXRlZEF0ID09IHJlcXVlc3QudGltZTsKICAgICAgYWxsb3cgdXBkYXRlOiBpZiBpc1ZhbGlkRGF0ZVN0cihkYXRlU3RyKSAmJgogICAgICAgIGlzVmFsaWREYWlseUNvdW50ZXIoaW5jb21pbmcoKSkgJiYKICAgICAgICBpbmNvbWluZygpLmRhdGVTdHIgPT0gZXhpc3RpbmcoKS5kYXRlU3RyICYmCiAgICAgICAgaW5jb21pbmcoKS5sYXN0TnVtYmVyID09IGV4aXN0aW5nKCkubGFzdE51bWJlciArIDEgJiYKICAgICAgICBpbmNvbWluZygpLmRpZmYoZXhpc3RpbmcoKSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbJ2xhc3ROdW1iZXInLCAndXBkYXRlZEF0J10pICYmCiAgICAgICAgaW5jb21pbmcoKS51cGRhdGVkQXQgPT0gcmVxdWVzdC50aW1lOwogICAgfQoKICAgIC8vIFB1YmxpYyBxdWV1ZSB0aWNrZXRzIChub24tUElJKQogICAgbWF0Y2ggL3F1ZXVlX3B1YmxpYy97dGlja2V0SWR9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBpc1ZhbGlkSWQodGlja2V0SWQpOwogICAgICBhbGxvdyBsaXN0OiBpZiByZXNvdXJjZS5kYXRhLmRhdGVTdHIgaXMgc3RyaW5nOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIGlzVmFsaWRJZCh0aWNrZXRJZCkgJiYKICAgICAgICBpc1ZhbGlkUXVldWVQdWJsaWMoaW5jb21pbmcoKSkgJiYKICAgICAgICBpbmNvbWluZygpLmlkID09IHRpY2tldElkICYmCiAgICAgICAgaW5jb21pbmcoKS5zdGF0dXMgPT0gJ3dhaXRpbmcnICYmCiAgICAgICAgaW5jb21pbmcoKS5jYW5jZWxsZWRCeSA9PSAnbm9uZScgJiYKICAgICAgICBpbmNvbWluZygpLmd1ZXN0Q2FuY2VsRGlzbWlzc2VkID09IGZhbHNlICYmCiAgICAgICAgaW5jb21pbmcoKS5mb3JjZVVubG9ja2VkID09IGZhbHNlICYmCiAgICAgICAgaW5jb21pbmcoKS5jcmVhdGVkQXQgPT0gcmVxdWVzdC50aW1lICYmCiAgICAgICAgaW5jb21pbmcoKS51cGRhdGVkQXQgPT0gcmVxdWVzdC50aW1lICYmCiAgICAgICAgKChpbmNvbWluZygpLnNvdXJjZSA9PSAnZ3Vlc3QnICYmIGlzUXVldWVPcGVuRm9yR3Vlc3QoKSkgfHwgKGluY29taW5nKCkuc291cmNlID09ICdzdGFmZicgJiYgaXNTdG9yZVN0YWZmKCkpKSAmJgogICAgICAgIGV4aXN0c0FmdGVyKC9kYXRhYmFzZXMvJChkYXRhYmFzZSkvZG9jdW1lbnRzL3F1ZXVlX3ByaXZhdGUvJCh0aWNrZXRJZCkpICYmCiAgICAgICAgZXhpc3RzQWZ0ZXIoL2RhdGFiYXNlcy8kKGRhdGFiYXNlKS9kb2N1bWVudHMvZGFpbHlfY291bnRlcnMvJChpbmNvbWluZygpLmRhdGVTdHIpKTsKICAgICAgYWxsb3cgdXBkYXRlOiBpZiBpc1ZhbGlkSWQodGlja2V0SWQpICYmCiAgICAgICAgaXNWYWxpZFF1ZXVlUHVibGljKGluY29taW5nKCkpICYmCiAgICAgICAgaW5jb21pbmcoKS5pZCA9PSBleGlzdGluZygpLmlkICYmCiAgICAgICAgaW5jb21pbmcoKS5kYXRlU3RyID09IGV4aXN0aW5nKCkuZGF0ZVN0ciAmJgogICAgICAgIGluY29taW5nKCkucXVldWVOdW1iZXIgPT0gZXhpc3RpbmcoKS5xdWV1ZU51bWJlciAmJgogICAgICAgIGluY29taW5nKCkucGFydHlTaXplID09IGV4aXN0aW5nKCkucGFydHlTaXplICYmCiAgICAgICAgaW5jb21pbmcoKS50YWJsZXNOZWVkZWQgPT0gZXhpc3RpbmcoKS50YWJsZXNOZWVkZWQgJiYKICAgICAgICBpbmNvbWluZygpLmNhbmNlbFNlY3JldEhhc2ggPT0gZXhpc3RpbmcoKS5jYW5jZWxTZWNyZXRIYXNoICYmCiAgICAgICAgaW5jb21pbmcoKS5jcmVhdGVkQXQgPT0gZXhpc3RpbmcoKS5jcmVhdGVkQXQgJiYKICAgICAgICBpbmNvbWluZygpLnVwZGF0ZWRBdCA9PSByZXF1ZXN0LnRpbWUgJiYgKAogICAgICAgICAgLy8gQm9zcyBvdmVycmlkZSAmIHJlc2N1ZQogICAgICAgICAgaXNBZG1pbigpIHx8CiAgICAgICAgICAvLyBTdGFmZiBub3RpZnkgLyBtaXNzCiAgICAgICAgICAoCiAgICAgICAgICAgIGlzU3RvcmVTdGFmZigpICYmCiAgICAgICAgICAgIGV4aXN0aW5nKCkuc3RhdHVzIGluIFsnd2FpdGluZycsICdub3RpZmllZCcsICdtaXNzZWQnXSAmJgogICAgICAgICAgICBpbmNvbWluZygpLnN0YXR1cyBpbiBbJ25vdGlmaWVkJywgJ21pc3NlZCddICYmCiAgICAgICAgICAgIGluY29taW5nKCkuZGlmZihleGlzdGluZygpKS5hZmZlY3RlZEtleXMoKS5oYXNPbmx5KFsnc3RhdHVzJywgJ25vdGlmaWVkQXQnLCAndXBkYXRlZEF0J10pCiAgICAgICAgICApIHx8CiAgICAgICAgICAvLyBTdGFmZiBzZWF0IC8gY2FuY2VsCiAgICAgICAgICAoCiAgICAgICAgICAgIGlzU3RvcmVTdGFmZigpICYmCiAgICAgICAgICAgIGV4aXN0aW5nKCkuc3RhdHVzIGluIFsnd2FpdGluZycsICdub3RpZmllZCcsICdtaXNzZWQnXSAmJgogICAgICAgICAgICBpbmNvbWluZygpLnN0YXR1cyBpbiBbJ3NlYXRlZCcsICdjYW5jZWxsZWQnXSAmJgogICAgICAgICAgICBpbmNvbWluZygpLmRpZmYoZXhpc3RpbmcoKSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbJ3N0YXR1cycsICdmaW5pc2hlZEF0JywgJ2FjdHVhbFdhaXRNaW51dGVzJywgJ2NhbmNlbGxlZEJ5JywgJ3VwZGF0ZWRBdCddKQogICAgICAgICAgKSB8fAogICAgICAgICAgLy8gU3RhZmYgZGlzbWlzcyBndWVzdCBzZWxmLWNhbmNlbCBub3RpZmljYXRpb24gY2FyZAogICAgICAgICAgKAogICAgICAgICAgICBpc1N0b3JlU3RhZmYoKSAmJgogICAgICAgICAgICBleGlzdGluZygpLnN0YXR1cyA9PSAnY2FuY2VsbGVkJyAmJgogICAgICAgICAgICBleGlzdGluZygpLmNhbmNlbGxlZEJ5ID09ICdndWVzdCcgJiYKICAgICAgICAgICAgaW5jb21pbmcoKS5ndWVzdENhbmNlbERpc21pc3NlZCA9PSB0cnVlICYmCiAgICAgICAgICAgIGluY29taW5nKCkuZGlmZihleGlzdGluZygpKS5hZmZlY3RlZEtleXMoKS5oYXNPbmx5KFsnZ3Vlc3RDYW5jZWxEaXNtaXNzZWQnLCAndXBkYXRlZEF0J10pCiAgICAgICAgICApIHx8CiAgICAgICAgICAvLyBHdWVzdCBzZWxmLWNhbmNlbCB2ZXJpZmllZCB2aWEgU0hBLTI1NiBzZWNyZXQKICAgICAgICAgICgKICAgICAgICAgICAgZXhpc3RpbmcoKS5zdGF0dXMgaW4gWyd3YWl0aW5nJywgJ25vdGlmaWVkJywgJ21pc3NlZCddICYmCiAgICAgICAgICAgIGluY29taW5nKCkuc3RhdHVzID09ICdjYW5jZWxsZWQnICYmCiAgICAgICAgICAgIGluY29taW5nKCkuY2FuY2VsbGVkQnkgPT0gJ2d1ZXN0JyAmJgogICAgICAgICAgICBpbmNvbWluZygpLmd1ZXN0Q2FuY2VsRGlzbWlzc2VkID09IGZhbHNlICYmCiAgICAgICAgICAgIGluY29taW5nKCkuZGlmZihleGlzdGluZygpKS5hZmZlY3RlZEtleXMoKS5oYXNPbmx5KFsnc3RhdHVzJywgJ2NhbmNlbGxlZEJ5JywgJ2ZpbmlzaGVkQXQnLCAnYWN0dWFsV2FpdE1pbnV0ZXMnLCAnY2FuY2VsVG9rZW5Vc2VkJywgJ3VwZGF0ZWRBdCddKSAmJgogICAgICAgICAgICBpbmNvbWluZygpLmNhbmNlbFRva2VuVXNlZCBpcyBzdHJpbmcgJiYKICAgICAgICAgICAgaW5jb21pbmcoKS5jYW5jZWxUb2tlblVzZWQuc2l6ZSgpID49IDE2ICYmCiAgICAgICAgICAgIGluY29taW5nKCkuY2FuY2VsVG9rZW5Vc2VkLnNpemUoKSA8PSA2NCAmJgogICAgICAgICAgICBoYXNoaW5nLnNoYTI1NihpbmNvbWluZygpLmNhbmNlbFRva2VuVXNlZC50b1V0ZjgoKSkgPT0gZXhpc3RpbmcoKS5jYW5jZWxTZWNyZXRIYXNoCiAgICAgICAgICApIHx8CiAgICAgICAgICAvLyBHdWVzdCBzZWxmLW1hcmsgLyB1bm1hcmsgcHJlLW9yZGVyZWQgKOW/q+S4gOm7nikgdmVyaWZpZWQgdmlhIFNIQS0yNTYgc2VjcmV0CiAgICAgICAgICAoCiAgICAgICAgICAgIGV4aXN0aW5nKCkuc3RhdHVzIGluIFsnd2FpdGluZycsICdub3RpZmllZCcsICdtaXNzZWQnXSAmJgogICAgICAgICAgICBpbmNvbWluZygpLnN0YXR1cyA9PSBleGlzdGluZygpLnN0YXR1cyAmJgogICAgICAgICAgICBpbmNvbWluZygpLmRpZmYoZXhpc3RpbmcoKSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbJ3ByZU9yZGVyZWRBdCcsICdwcmVPcmRlcmVkQnknLCAnY2FuY2VsVG9rZW5Vc2VkJywgJ3VwZGF0ZWRBdCddKSAmJgogICAgICAgICAgICBpbmNvbWluZygpLmNhbmNlbFRva2VuVXNlZCBpcyBzdHJpbmcgJiYKICAgICAgICAgICAgaW5jb21pbmcoKS5jYW5jZWxUb2tlblVzZWQuc2l6ZSgpID49IDE2ICYmCiAgICAgICAgICAgIGluY29taW5nKCkuY2FuY2VsVG9rZW5Vc2VkLnNpemUoKSA8PSA2NCAmJgogICAgICAgICAgICBoYXNoaW5nLnNoYTI1NihpbmNvbWluZygpLmNhbmNlbFRva2VuVXNlZC50b1V0ZjgoKSkgPT0gZXhpc3RpbmcoKS5jYW5jZWxTZWNyZXRIYXNoCiAgICAgICAgICApIHx8CiAgICAgICAgICAvLyBTdGFmZiBtYXJrIC8gdW5tYXJrIHByZS1vcmRlcmVkICjlv6vkuIDpu54pCiAgICAgICAgICAoCiAgICAgICAgICAgIGlzU3RvcmVTdGFmZigpICYmCiAgICAgICAgICAgIGV4aXN0aW5nKCkuc3RhdHVzIGluIFsnd2FpdGluZycsICdub3RpZmllZCcsICdtaXNzZWQnXSAmJgogICAgICAgICAgICBpbmNvbWluZygpLnN0YXR1cyA9PSBleGlzdGluZygpLnN0YXR1cyAmJgogICAgICAgICAgICBpbmNvbWluZygpLmRpZmYoZXhpc3RpbmcoKSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbJ3ByZU9yZGVyZWRBdCcsICdwcmVPcmRlcmVkQnknLCAndXBkYXRlZEF0J10pCiAgICAgICAgICApCiAgICAgICAgKTsKICAgIH0KCiAgICAvLyBJc29sYXRlZCBQSUkgYW5kIHN0YWZmIG5vdGVzIGZvciBxdWV1ZSB0aWNrZXRzCiAgICBtYXRjaCAvcXVldWVfcHJpdmF0ZS97dGlja2V0SWR9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBpc1N0b3JlU3RhZmYoKSAmJiBpc1ZhbGlkSWQodGlja2V0SWQpOwogICAgICBhbGxvdyBsaXN0OiBpZiBpc1N0b3JlU3RhZmYoKSAmJiByZXNvdXJjZS5kYXRhLmRhdGVTdHIgaXMgc3RyaW5nICYmIHJlc291cmNlLmRhdGEuZGF0ZVN0ci5zaXplKCkgPT0gMTA7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgaXNWYWxpZElkKHRpY2tldElkKSAmJgogICAgICAgIGlzVmFsaWRRdWV1ZVByaXZhdGUoaW5jb21pbmcoKSkgJiYKICAgICAgICBpbmNvbWluZygpLnRpY2tldElkID09IHRpY2tldElkICYmCiAgICAgICAgaW5jb21pbmcoKS5jcmVhdGVkQXQgPT0gcmVxdWVzdC50aW1lICYmCiAgICAgICAgaW5jb21pbmcoKS51cGRhdGVkQXQgPT0gcmVxdWVzdC50aW1lICYmCiAgICAgICAgZXhpc3RzQWZ0ZXIoL2RhdGFiYXNlcy8kKGRhdGFiYXNlKS9kb2N1bWVudHMvcXVldWVfcHVibGljLyQodGlja2V0SWQpKTsKICAgICAgYWxsb3cgdXBkYXRlOiBpZiBpc1N0b3JlU3RhZmYoKSAmJgogICAgICAgIGlzVmFsaWRJZCh0aWNrZXRJZCkgJiYKICAgICAgICBpc1ZhbGlkUXVldWVQcml2YXRlKGluY29taW5nKCkpICYmCiAgICAgICAgaW5jb21pbmcoKS50aWNrZXRJZCA9PSBleGlzdGluZygpLnRpY2tldElkICYmCiAgICAgICAgaW5jb21pbmcoKS5kYXRlU3RyID09IGV4aXN0aW5nKCkuZGF0ZVN0ciAmJgogICAgICAgIGluY29taW5nKCkuY3JlYXRlZEF0ID09IGV4aXN0aW5nKCkuY3JlYXRlZEF0ICYmCiAgICAgICAgaW5jb21pbmcoKS51cGRhdGVkQXQgPT0gcmVxdWVzdC50aW1lICYmCiAgICAgICAgaW5jb21pbmcoKS5kaWZmKGV4aXN0aW5nKCkpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWydub3RlcycsICdjdXN0b21lck5hbWUnLCAndXBkYXRlZEF0J10pOwogICAgfQoKICAgIC8vIEhhc2hlZCBwaG9uZSBsb29rdXAgaW5kZXggKGdldC1vbmx5KQogICAgbWF0Y2ggL3Bob25lX2xvb2t1cC97bG9va3VwSWR9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBpc1ZhbGlkSWQobG9va3VwSWQpOwogICAgICBhbGxvdyBsaXN0OiBpZiBmYWxzZTsKICAgICAgYWxsb3cgY3JlYXRlOiBpZiBpc1ZhbGlkSWQobG9va3VwSWQpICYmCiAgICAgICAgaXNWYWxpZFBob25lTG9va3VwKGluY29taW5nKCkpICYmCiAgICAgICAgaW5jb21pbmcoKS51cGRhdGVkQXQgPT0gcmVxdWVzdC50aW1lICYmCiAgICAgICAgZXhpc3RzQWZ0ZXIoL2RhdGFiYXNlcy8kKGRhdGFiYXNlKS9kb2N1bWVudHMvcXVldWVfcHVibGljLyQoaW5jb21pbmcoKS50aWNrZXRJZCkpOwogICAgICBhbGxvdyB1cGRhdGU6IGlmIGlzVmFsaWRJZChsb29rdXBJZCkgJiYKICAgICAgICBpc1ZhbGlkUGhvbmVMb29rdXAoaW5jb21pbmcoKSkgJiYKICAgICAgICBpbmNvbWluZygpLnVwZGF0ZWRBdCA9PSByZXF1ZXN0LnRpbWUgJiYKICAgICAgICBleGlzdHNBZnRlcigvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9xdWV1ZV9wdWJsaWMvJChpbmNvbWluZygpLnRpY2tldElkKSkgJiYgKAogICAgICAgICAgaXNTdG9yZVN0YWZmKCkgfHwKICAgICAgICAgIGdldCgvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9xdWV1ZV9wdWJsaWMvJChleGlzdGluZygpLnRpY2tldElkKSkuZGF0YS5zdGF0dXMgaW4gWydzZWF0ZWQnLCAnY2FuY2VsbGVkJ10KICAgICAgICApOwogICAgfQoKICAgIC8vIEF0b21pYyBob3VybHkgcmVzZXJ2YXRpb24gdGFibGUgY291bnRlciAoU3RhZmYgJiBBZG1pbiBvbmx5KQogICAgbWF0Y2ggL3Jlc2VydmF0aW9uX2hvdXJfY291bnRzL3tzbG90SWR9IHsKICAgICAgYWxsb3cgZ2V0OiBpZiBpc1N0b3JlU3RhZmYoKSAmJiBpc1ZhbGlkSWQoc2xvdElkKTsKICAgICAgYWxsb3cgbGlzdDogaWYgZmFsc2U7CiAgICAgIGFsbG93IGNyZWF0ZTogaWYgaXNTdG9yZVN0YWZmKCkgJiYKICAgICAgICBpc1ZhbGlkSWQoc2xvdElkKSAmJgogICAgICAgIHNsb3RJZC5tYXRjaGVzKCdeXFxkezR9LVxcZHsyfS1cXGR7Mn1fXFxkezJ9JCcpICYmCiAgICAgICAgaXNWYWxpZFJlc2VydmF0aW9uSG91ckNvdW50KGluY29taW5nKCkpICYmCiAgICAgICAgc2xvdElkID09IGluY29taW5nKCkuZGF0ZVN0ciArICdfJyArIGluY29taW5nKCkuaG91ckJ1Y2tldCAmJgogICAgICAgIGluY29taW5nKCkudXBkYXRlZEF0ID09IHJlcXVlc3QudGltZTsKICAgICAgYWxsb3cgdXBkYXRlOiBpZiBpc1N0b3JlU3RhZmYoKSAmJgogICAgICAgIGlzVmFsaWRJZChzbG90SWQpICYmCiAgICAgICAgaXNWYWxpZFJlc2VydmF0aW9uSG91ckNvdW50KGluY29taW5nKCkpICYmCiAgICAgICAgaW5jb21pbmcoKS5kYXRlU3RyID09IGV4aXN0aW5nKCkuZGF0ZVN0ciAmJgogICAgICAgIGluY29taW5nKCkuaG91ckJ1Y2tldCA9PSBleGlzdGluZygpLmhvdXJCdWNrZXQgJiYKICAgICAgICBpbmNvbWluZygpLnVwZGF0ZWRBdCA9PSByZXF1ZXN0LnRpbWUgJiYKICAgICAgICBpbmNvbWluZygpLmRpZmYoZXhpc3RpbmcoKSkuYWZmZWN0ZWRLZXlzKCkuaGFzT25seShbJ2NvbmZpcm1lZFRhYmxlcycsICd1cGRhdGVkQXQnXSk7CiAgICB9CgogICAgLy8gSW50ZXJuYWwgcmVzZXJ2YXRpb25zIChTdGFmZiAmIEFkbWluIG9ubHkpCiAgICBtYXRjaCAvcmVzZXJ2YXRpb25zL3tyZXNJZH0gewogICAgICBhbGxvdyBnZXQ6IGlmIGlzU3RvcmVTdGFmZigpICYmIGlzVmFsaWRJZChyZXNJZCk7CiAgICAgIGFsbG93IGxpc3Q6IGlmIGlzU3RvcmVTdGFmZigpOwogICAgICBhbGxvdyBjcmVhdGU6IGlmIGlzU3RvcmVTdGFmZigpICYmCiAgICAgICAgaXNWYWxpZElkKHJlc0lkKSAmJgogICAgICAgIGlzVmFsaWRSZXNlcnZhdGlvbihpbmNvbWluZygpKSAmJgogICAgICAgIGluY29taW5nKCkuaWQgPT0gcmVzSWQgJiYKICAgICAgICBpbmNvbWluZygpLmNyZWF0ZWRBdCA9PSByZXF1ZXN0LnRpbWUgJiYKICAgICAgICBpbmNvbWluZygpLnVwZGF0ZWRBdCA9PSByZXF1ZXN0LnRpbWUgJiYKICAgICAgICBleGlzdHNBZnRlcigvZGF0YWJhc2VzLyQoZGF0YWJhc2UpL2RvY3VtZW50cy9yZXNlcnZhdGlvbl9ob3VyX2NvdW50cy8kKGluY29taW5nKCkuZGF0ZVN0ciArICdfJyArIGluY29taW5nKCkudGltZVN0clswOjJdKSk7CiAgICAgIGFsbG93IHVwZGF0ZTogaWYgaXNTdG9yZVN0YWZmKCkgJiYKICAgICAgICBpc1ZhbGlkSWQocmVzSWQpICYmCiAgICAgICAgaXNWYWxpZFJlc2VydmF0aW9uKGluY29taW5nKCkpICYmCiAgICAgICAgaW5jb21pbmcoKS5pZCA9PSBleGlzdGluZygpLmlkICYmCiAgICAgICAgaW5jb21pbmcoKS5jcmVhdGVkQXQgPT0gZXhpc3RpbmcoKS5jcmVhdGVkQXQgJiYKICAgICAgICBpbmNvbWluZygpLnVwZGF0ZWRBdCA9PSByZXF1ZXN0LnRpbWUgJiYgKAogICAgICAgICAgaXNBZG1pbigpIHx8ICgKICAgICAgICAgICAgZXhpc3RpbmcoKS5zdGF0dXMgPT0gJ2NvbmZpcm1lZCcgJiYKICAgICAgICAgICAgaW5jb21pbmcoKS5kaWZmKGV4aXN0aW5nKCkpLmFmZmVjdGVkS2V5cygpLmhhc09ubHkoWydzdGF0dXMnLCAnZmluaXNoZWRBdCcsICdub3RlcycsICd1cGRhdGVkQXQnXSkKICAgICAgICAgICkKICAgICAgICApOwogICAgfQogIH0KfQo=
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      // Two highest-level administrators (Lin, 2026-12-21).
+      // Keep in sync with ADMIN_EMAILS in src/utils/queueLogic.ts.
+      return isVerified() && request.auth.token.email in ['hongahome@gmail.com', 'chh306@gmail.com'];
+    }
+
+    function isStoreStaff() {
+      return isAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/store_private/config) &&
+        request.auth.token.email.lower() in get(/databases/$(database)/documents/store_private/config).data.staffEmails
+      );
+    }
+
+    // Validation Blueprints
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+        'queueOpen', 'reservationsOpen', 'maxQueueTables', 'maxPartySizePerScan',
+        'splitTableThreshold', 'tier1MaxTables', 'tier2MinTables', 'tier2Minutes',
+        'tier3MinTables', 'tier3Minutes', 'callHoldMinutes', 'cutoffTime',
+        'beforeCutoffMaxTablesPerHour', 'afterCutoffMaxTablesPerHour',
+        'holdAlertMinutes', 'reservationLateMinutes', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'queueOpen', 'reservationsOpen', 'maxQueueTables', 'maxPartySizePerScan',
+        'splitTableThreshold', 'tier1MaxTables', 'tier2MinTables', 'tier2Minutes',
+        'tier3MinTables', 'tier3Minutes', 'callHoldMinutes', 'cutoffTime',
+        'beforeCutoffMaxTablesPerHour', 'afterCutoffMaxTablesPerHour',
+        'holdAlertMinutes', 'reservationLateMinutes', 'preOrderUrl', 'updatedAt'
+      ]) &&
+      data.queueOpen is bool &&
+      data.reservationsOpen is bool &&
+      data.maxQueueTables is number && data.maxQueueTables >= 1 && data.maxQueueTables <= 50 &&
+      data.maxPartySizePerScan is number && data.maxPartySizePerScan >= 1 && data.maxPartySizePerScan <= 20 &&
+      data.splitTableThreshold is number && data.splitTableThreshold >= 2 && data.splitTableThreshold <= 12 &&
+      data.tier1MaxTables is number && data.tier1MaxTables >= 0 && data.tier1MaxTables <= 20 &&
+      data.tier2MinTables is number && data.tier2MinTables >= 1 && data.tier2MinTables <= 30 &&
+      data.tier2Minutes is number && data.tier2Minutes >= 5 && data.tier2Minutes <= 180 &&
+      data.tier3MinTables is number && data.tier3MinTables >= 1 && data.tier3MinTables <= 40 &&
+      data.tier3Minutes is number && data.tier3Minutes >= 5 && data.tier3Minutes <= 240 &&
+      data.callHoldMinutes is number && data.callHoldMinutes >= 1 && data.callHoldMinutes <= 30 &&
+      data.cutoffTime is string && data.cutoffTime.size() == 5 && data.cutoffTime.matches('^\\d{2}:\\d{2}$') &&
+      data.beforeCutoffMaxTablesPerHour is number && data.beforeCutoffMaxTablesPerHour >= 0 && data.beforeCutoffMaxTablesPerHour <= 20 &&
+      data.afterCutoffMaxTablesPerHour is number && data.afterCutoffMaxTablesPerHour >= 0 && data.afterCutoffMaxTablesPerHour <= 20 &&
+      data.holdAlertMinutes is number && data.holdAlertMinutes >= 5 && data.holdAlertMinutes <= 120 &&
+      data.reservationLateMinutes is number && data.reservationLateMinutes >= 1 && data.reservationLateMinutes <= 60 &&
+      (!('preOrderUrl' in data) || (data.preOrderUrl is string && data.preOrderUrl.size() <= 500)) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStaffEmailAt(emails, idx) {
+      return emails.size() <= idx || (
+        emails[idx] is string &&
+        emails[idx].size() >= 3 &&
+        emails[idx].size() <= 120 &&
+        emails[idx].matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+      );
+    }
+
+    function isValidStorePrivate(data) {
+      return data.keys().hasAll(['bossPin', 'staffEmails', 'updatedAt']) &&
+        data.keys().hasOnly(['bossPin', 'staffEmails', 'updatedAt']) &&
+        data.bossPin is string && data.bossPin.size() >= 4 && data.bossPin.size() <= 12 && data.bossPin.matches('^[0-9]+$') &&
+        data.staffEmails is list && data.staffEmails.size() <= 20 &&
+        isValidStaffEmailAt(data.staffEmails, 0) &&
+        isValidStaffEmailAt(data.staffEmails, 1) &&
+        isValidStaffEmailAt(data.staffEmails, 2) &&
+        isValidStaffEmailAt(data.staffEmails, 3) &&
+        isValidStaffEmailAt(data.staffEmails, 4) &&
+        isValidStaffEmailAt(data.staffEmails, 5) &&
+        isValidStaffEmailAt(data.staffEmails, 6) &&
+        isValidStaffEmailAt(data.staffEmails, 7) &&
+        isValidStaffEmailAt(data.staffEmails, 8) &&
+        isValidStaffEmailAt(data.staffEmails, 9) &&
+        isValidStaffEmailAt(data.staffEmails, 10) &&
+        isValidStaffEmailAt(data.staffEmails, 11) &&
+        isValidStaffEmailAt(data.staffEmails, 12) &&
+        isValidStaffEmailAt(data.staffEmails, 13) &&
+        isValidStaffEmailAt(data.staffEmails, 14) &&
+        isValidStaffEmailAt(data.staffEmails, 15) &&
+        isValidStaffEmailAt(data.staffEmails, 16) &&
+        isValidStaffEmailAt(data.staffEmails, 17) &&
+        isValidStaffEmailAt(data.staffEmails, 18) &&
+        isValidStaffEmailAt(data.staffEmails, 19) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDailyCounter(data) {
+      return data.keys().hasAll(['dateStr', 'lastNumber', 'updatedAt']) &&
+        data.keys().hasOnly(['dateStr', 'lastNumber', 'updatedAt']) &&
+        isValidDateStr(data.dateStr) &&
+        data.lastNumber is number && data.lastNumber >= 1 && data.lastNumber <= 9999 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQueuePublic(data) {
+      return data.keys().hasAll([
+        'id', 'dateStr', 'queueNumber', 'partySize', 'tablesNeeded', 'childChairs',
+        'aheadTablesAtJoin', 'status', 'source', 'acceptedSplitTable', 'acceptedLongWait',
+        'forceUnlocked', 'cancelledBy', 'guestCancelDismissed', 'cancelSecretHash',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'dateStr', 'queueNumber', 'partySize', 'tablesNeeded', 'childChairs',
+        'aheadTablesAtJoin', 'status', 'source', 'acceptedSplitTable', 'acceptedLongWait',
+        'forceUnlocked', 'cancelledBy', 'guestCancelDismissed', 'cancelSecretHash',
+        'cancelTokenUsed', 'preOrderedAt', 'preOrderedBy',
+        'createdAt', 'notifiedAt', 'finishedAt', 'actualWaitMinutes', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidDateStr(data.dateStr) &&
+      data.queueNumber is number && data.queueNumber >= 1 && data.queueNumber <= 9999 &&
+      data.partySize is number && data.partySize >= 1 && data.partySize <= 40 &&
+      data.tablesNeeded is number && data.tablesNeeded >= 1 && data.tablesNeeded <= 15 &&
+      data.childChairs is number && data.childChairs >= 0 && data.childChairs <= 15 &&
+      data.aheadTablesAtJoin is number && data.aheadTablesAtJoin >= 0 && data.aheadTablesAtJoin <= 200 &&
+      data.status in ['waiting', 'notified', 'missed', 'seated', 'cancelled'] &&
+      data.source in ['guest', 'staff'] &&
+      data.acceptedSplitTable is bool &&
+      data.acceptedLongWait is bool &&
+      data.forceUnlocked is bool &&
+      data.cancelledBy in ['none', 'guest', 'staff', 'boss'] &&
+      data.guestCancelDismissed is bool &&
+      data.cancelSecretHash is bytes && data.cancelSecretHash.size() == 32 &&
+      (!('cancelTokenUsed' in data) || (data.cancelTokenUsed is string && data.cancelTokenUsed.size() <= 64)) &&
+      (!('preOrderedAt' in data) || data.preOrderedAt == null || data.preOrderedAt is timestamp) &&
+      (!('preOrderedBy' in data) || data.preOrderedBy == null || data.preOrderedBy in ['guest', 'staff']) &&
+      data.createdAt is timestamp &&
+      (!('notifiedAt' in data) || data.notifiedAt == null || data.notifiedAt is timestamp) &&
+      (!('finishedAt' in data) || data.finishedAt == null || data.finishedAt is timestamp) &&
+      (!('actualWaitMinutes' in data) || data.actualWaitMinutes == null || (data.actualWaitMinutes is number && data.actualWaitMinutes >= 0 && data.actualWaitMinutes <= 1440)) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidQueuePrivate(data) {
+      return data.keys().hasAll(['ticketId', 'dateStr', 'phone', 'customerName', 'notes', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ticketId', 'dateStr', 'phone', 'customerName', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidId(data.ticketId) &&
+        isValidDateStr(data.dateStr) &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 20 &&
+        data.customerName is string && data.customerName.size() <= 40 &&
+        data.notes is string && data.notes.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPhoneLookup(data) {
+      return data.keys().hasAll(['ticketId', 'dateStr', 'queueNumber', 'cancelSecret', 'updatedAt']) &&
+        data.keys().hasOnly(['ticketId', 'dateStr', 'queueNumber', 'cancelSecret', 'updatedAt']) &&
+        isValidId(data.ticketId) &&
+        isValidDateStr(data.dateStr) &&
+        data.queueNumber is number && data.queueNumber >= 1 && data.queueNumber <= 9999 &&
+        data.cancelSecret is string && data.cancelSecret.size() >= 16 && data.cancelSecret.size() <= 64 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReservation(data) {
+      return data.keys().hasAll([
+        'id', 'dateStr', 'timeStr', 'customerName', 'phone', 'partySize',
+        'tablesNeeded', 'childChairs', 'notes', 'acceptedSplitTable',
+        'isOverbooked', 'isBossOverride', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'dateStr', 'timeStr', 'customerName', 'phone', 'partySize',
+        'tablesNeeded', 'childChairs', 'notes', 'acceptedSplitTable',
+        'isOverbooked', 'isBossOverride', 'status', 'createdAt', 'finishedAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidDateStr(data.dateStr) &&
+      data.timeStr is string && data.timeStr.size() == 5 && data.timeStr.matches('^\\d{2}:\\d{2}$') &&
+      data.customerName is string && data.customerName.size() <= 40 &&
+      data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 20 &&
+      data.partySize is number && data.partySize >= 1 && data.partySize <= 40 &&
+      data.tablesNeeded is number && data.tablesNeeded >= 1 && data.tablesNeeded <= 15 &&
+      data.childChairs is number && data.childChairs >= 0 && data.childChairs <= 15 &&
+      data.notes is string && data.notes.size() <= 200 &&
+      data.acceptedSplitTable is bool &&
+      data.isOverbooked is bool &&
+      data.isBossOverride is bool &&
+      data.status in ['confirmed', 'seated', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      (!('finishedAt' in data) || data.finishedAt == null || data.finishedAt is timestamp) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidReservationHourCount(data) {
+      return data.keys().hasAll(['dateStr', 'hourBucket', 'confirmedTables', 'updatedAt']) &&
+        data.keys().hasOnly(['dateStr', 'hourBucket', 'confirmedTables', 'updatedAt']) &&
+        isValidDateStr(data.dateStr) &&
+        data.hourBucket is string && data.hourBucket.size() == 2 && data.hourBucket.matches('^\\d{2}$') &&
+        data.confirmedTables is number && data.confirmedTables >= 0 && data.confirmedTables <= 100 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isQueueOpenForGuest() {
+      return !exists(/databases/$(database)/documents/store/settings) ||
+        get(/databases/$(database)/documents/store/settings).data.queueOpen == true;
+    }
+
+    // Connection test endpoint
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Public store settings (no PII or PIN)
+    match /store/settings {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidStoreSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidStoreSettings(incoming()) &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isStoreStaff() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['queueOpen', 'maxQueueTables', 'updatedAt'])
+          )
+        );
+    }
+
+    // Restricted store config (PIN & staff list)
+    match /store_private/config {
+      allow get: if isStoreStaff();
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+        isValidStorePrivate(incoming()) &&
+        incoming().updatedAt == request.time;
+    }
+
+    // Daily sequential counters
+    match /daily_counters/{dateStr} {
+      allow get: if isValidDateStr(dateStr);
+      allow list: if false;
+      allow create: if isValidDateStr(dateStr) &&
+        isValidDailyCounter(incoming()) &&
+        incoming().dateStr == dateStr &&
+        // Counter is created atomically with the day's first ticket, whose number is
+        // DAILY_FIRST_QUEUE_NUMBER (21) in src/utils/queueLogic.ts.
+        incoming().lastNumber == 21 &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidDateStr(dateStr) &&
+        isValidDailyCounter(incoming()) &&
+        incoming().dateStr == existing().dateStr &&
+        incoming().lastNumber == existing().lastNumber + 1 &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['lastNumber', 'updatedAt']) &&
+        incoming().updatedAt == request.time;
+    }
+
+    // Public queue tickets (non-PII)
+    match /queue_public/{ticketId} {
+      allow get: if isValidId(ticketId);
+      allow list: if resource.data.dateStr is string;
+      allow create: if isValidId(ticketId) &&
+        isValidQueuePublic(incoming()) &&
+        incoming().id == ticketId &&
+        incoming().status == 'waiting' &&
+        incoming().cancelledBy == 'none' &&
+        incoming().guestCancelDismissed == false &&
+        incoming().forceUnlocked == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        ((incoming().source == 'guest' && isQueueOpenForGuest()) || (incoming().source == 'staff' && isStoreStaff())) &&
+        existsAfter(/databases/$(database)/documents/queue_private/$(ticketId)) &&
+        existsAfter(/databases/$(database)/documents/daily_counters/$(incoming().dateStr));
+      allow update: if isValidId(ticketId) &&
+        isValidQueuePublic(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().dateStr == existing().dateStr &&
+        incoming().queueNumber == existing().queueNumber &&
+        incoming().partySize == existing().partySize &&
+        incoming().tablesNeeded == existing().tablesNeeded &&
+        incoming().cancelSecretHash == existing().cancelSecretHash &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Boss override & rescue
+          isAdmin() ||
+          // Staff notify / miss
+          (
+            isStoreStaff() &&
+            existing().status in ['waiting', 'notified', 'missed'] &&
+            incoming().status in ['notified', 'missed'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notifiedAt', 'updatedAt'])
+          ) ||
+          // Staff seat / cancel
+          (
+            isStoreStaff() &&
+            existing().status in ['waiting', 'notified', 'missed'] &&
+            incoming().status in ['seated', 'cancelled'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'finishedAt', 'actualWaitMinutes', 'cancelledBy', 'updatedAt'])
+          ) ||
+          // Staff dismiss guest self-cancel notification card
+          (
+            isStoreStaff() &&
+            existing().status == 'cancelled' &&
+            existing().cancelledBy == 'guest' &&
+            incoming().guestCancelDismissed == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['guestCancelDismissed', 'updatedAt'])
+          ) ||
+          // Guest self-cancel verified via SHA-256 secret
+          (
+            existing().status in ['waiting', 'notified', 'missed'] &&
+            incoming().status == 'cancelled' &&
+            incoming().cancelledBy == 'guest' &&
+            incoming().guestCancelDismissed == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'cancelledBy', 'finishedAt', 'actualWaitMinutes', 'cancelTokenUsed', 'updatedAt']) &&
+            incoming().cancelTokenUsed is string &&
+            incoming().cancelTokenUsed.size() >= 16 &&
+            incoming().cancelTokenUsed.size() <= 64 &&
+            hashing.sha256(incoming().cancelTokenUsed.toUtf8()) == existing().cancelSecretHash
+          ) ||
+          // Guest self-mark / unmark pre-ordered (快一點) verified via SHA-256 secret
+          (
+            existing().status in ['waiting', 'notified', 'missed'] &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['preOrderedAt', 'preOrderedBy', 'cancelTokenUsed', 'updatedAt']) &&
+            incoming().cancelTokenUsed is string &&
+            incoming().cancelTokenUsed.size() >= 16 &&
+            incoming().cancelTokenUsed.size() <= 64 &&
+            hashing.sha256(incoming().cancelTokenUsed.toUtf8()) == existing().cancelSecretHash
+          ) ||
+          // Staff mark / unmark pre-ordered (快一點)
+          (
+            isStoreStaff() &&
+            existing().status in ['waiting', 'notified', 'missed'] &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['preOrderedAt', 'preOrderedBy', 'updatedAt'])
+          )
+        );
+    }
+
+    // Isolated PII and staff notes for queue tickets
+    match /queue_private/{ticketId} {
+      allow get: if isStoreStaff() && isValidId(ticketId);
+      allow list: if isStoreStaff() && resource.data.dateStr is string && resource.data.dateStr.size() == 10;
+      allow create: if isValidId(ticketId) &&
+        isValidQueuePrivate(incoming()) &&
+        incoming().ticketId == ticketId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/queue_public/$(ticketId));
+      allow update: if isStoreStaff() &&
+        isValidId(ticketId) &&
+        isValidQueuePrivate(incoming()) &&
+        incoming().ticketId == existing().ticketId &&
+        incoming().dateStr == existing().dateStr &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'customerName', 'updatedAt']);
+    }
+
+    // Hashed phone lookup index (get-only)
+    match /phone_lookup/{lookupId} {
+      allow get: if isValidId(lookupId);
+      allow list: if false;
+      allow create: if isValidId(lookupId) &&
+        isValidPhoneLookup(incoming()) &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/queue_public/$(incoming().ticketId));
+      allow update: if isValidId(lookupId) &&
+        isValidPhoneLookup(incoming()) &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/queue_public/$(incoming().ticketId)) && (
+          isStoreStaff() ||
+          get(/databases/$(database)/documents/queue_public/$(existing().ticketId)).data.status in ['seated', 'cancelled']
+        );
+    }
+
+    // Atomic hourly reservation table counter (Staff & Admin only)
+    match /reservation_hour_counts/{slotId} {
+      allow get: if isStoreStaff() && isValidId(slotId);
+      allow list: if false;
+      allow create: if isStoreStaff() &&
+        isValidId(slotId) &&
+        slotId.matches('^\\d{4}-\\d{2}-\\d{2}_\\d{2}$') &&
+        isValidReservationHourCount(incoming()) &&
+        slotId == incoming().dateStr + '_' + incoming().hourBucket &&
+        incoming().updatedAt == request.time;
+      allow update: if isStoreStaff() &&
+        isValidId(slotId) &&
+        isValidReservationHourCount(incoming()) &&
+        incoming().dateStr == existing().dateStr &&
+        incoming().hourBucket == existing().hourBucket &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['confirmedTables', 'updatedAt']);
+    }
+
+    // Internal reservations (Staff & Admin only)
+    match /reservations/{resId} {
+      allow get: if isStoreStaff() && isValidId(resId);
+      allow list: if isStoreStaff();
+      allow create: if isStoreStaff() &&
+        isValidId(resId) &&
+        isValidReservation(incoming()) &&
+        incoming().id == resId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/reservation_hour_counts/$(incoming().dateStr + '_' + incoming().timeStr[0:2]));
+      allow update: if isStoreStaff() &&
+        isValidId(resId) &&
+        isValidReservation(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().status == 'confirmed' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'finishedAt', 'notes', 'updatedAt'])
+          )
+        );
+    }
+  }
+}
