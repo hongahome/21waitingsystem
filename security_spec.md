@@ -1,5 +1,8 @@
 # Security Specification & Payload-First TDD
 
+## 0. Admin Identity
+`isAdmin()` means: signed in with a **verified** email that is one of the two highest-level administrators — `hongahome@gmail.com` or `chh306@gmail.com` (dual-admin, decided by Lin on 2026-12-21). This definition lives in `firestore.rules` (`isAdmin()`) and is mirrored in the app as `ADMIN_EMAILS` / `isAdminEmail()` in `src/utils/queueLogic.ts`; the two must stay in sync. Anyone else is at most store staff (via `store_private/config.staffEmails`), never admin.
+
 ## 1. Data Invariants
 1. **PII Isolation**: Customer phone numbers, names, and internal staff notes exist exclusively in `queue_private` and `reservations`. Neither collection is readable by unauthenticated guests.
 2. **Atomic Ticket Issuance**: Every `queue_public/{ticketId}` document MUST be created atomically alongside its corresponding `queue_private/{ticketId}` document and `daily_counters/{dateStr}` increment (`existsAfter`).
