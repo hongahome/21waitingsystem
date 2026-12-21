@@ -32,7 +32,9 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isVerified() && request.auth.token.email == 'hongahome@gmail.com';
+      // Two highest-level administrators (Lin, 2026-12-21).
+      // Keep in sync with ADMIN_EMAILS in src/utils/queueLogic.ts.
+      return isVerified() && request.auth.token.email in ['hongahome@gmail.com', 'chh306@gmail.com'];
     }
 
     function isStoreStaff() {
