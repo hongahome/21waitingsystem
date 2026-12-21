@@ -26,7 +26,7 @@ import {
   StorePrivateConfig,
   StoreSettings,
 } from './types';
-import { BOOTSTRAPPED_ADMIN_EMAIL } from './utils/queueLogic';
+import { isAdminEmail } from './utils/queueLogic';
 
 function getInitialMode(): AppMode {
   const params = new URLSearchParams(window.location.search);
@@ -52,7 +52,7 @@ export default function App() {
     const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u);
       setAuthReady(true);
-      if (u && u.emailVerified && u.email === BOOTSTRAPPED_ADMIN_EMAIL) {
+      if (u && u.emailVerified && isAdminEmail(u.email)) {
         void ensureStoreDocsExist();
       }
     });
@@ -60,7 +60,7 @@ export default function App() {
   }, []);
 
   const isAdmin = Boolean(
-    authReady && user && user.emailVerified && user.email === BOOTSTRAPPED_ADMIN_EMAIL,
+    authReady && user && user.emailVerified && isAdminEmail(user.email),
   );
   const isStaffAuthorized = Boolean(
     isAdmin ||
