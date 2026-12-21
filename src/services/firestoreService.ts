@@ -28,10 +28,10 @@ import {
   StoreSettings,
 } from '../types';
 import {
-  BOOTSTRAPPED_ADMIN_EMAIL,
   buildPhoneLookupId,
   calcTablesNeeded,
   generateRandomHex,
+  isAdminEmail,
   normalizePhone,
   sha256Uint8,
 } from '../utils/queueLogic';
@@ -95,7 +95,7 @@ export function subscribePrivateConfig(
 
 export async function ensureStoreDocsExist(): Promise<void> {
   const user = auth.currentUser;
-  if (!user || !user.emailVerified || user.email !== BOOTSTRAPPED_ADMIN_EMAIL) return;
+  if (!user || !user.emailVerified || !isAdminEmail(user.email)) return;
 
   try {
     const settingsRef = doc(db, 'store', 'settings');
