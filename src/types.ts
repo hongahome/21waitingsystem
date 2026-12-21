@@ -122,3 +122,16 @@ export interface LocalGuestSession {
   cancelSecret: string;
   phone: string;
 }
+
+// Public per-day reservation tally (numbers only, no PII). Guests read this so
+// reservations due soon count toward the displayed wait (one shared timeline).
+export interface ReservationLoadEntry {
+  timeStr: string;
+  tables: number;
+}
+
+export interface ReservationLoad {
+  dateStr: string;
+  entries: Record<string, ReservationLoadEntry>;
+  updatedAt?: Timestamp | null;
+}
