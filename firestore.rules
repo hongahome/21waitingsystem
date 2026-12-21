@@ -1,0 +1,362 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'hongahome@gmail.com';
+    }
+
+    function isStoreStaff() {
+      return isAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/store_private/config) &&
+        request.auth.token.email in get(/databases/$(database)/documents/store_private/config).data.staffEmails
+      );
+    }
+
+    // Validation Blueprints
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+        'queueOpen', 'reservationsOpen', 'maxQueueTables', 'maxPartySizePerScan',
+        'splitTableThreshold', 'tier1MaxTables', 'tier2MinTables', 'tier2Minutes',
+        'tier3MinTables', 'tier3Minutes', 'callHoldMinutes', 'cutoffTime',
+        'beforeCutoffMaxTablesPerHour', 'afterCutoffMaxTablesPerHour',
+        'holdAlertMinutes', 'reservationLateMinutes', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'queueOpen', 'reservationsOpen', 'maxQueueTables', 'maxPartySizePerScan',
+        'splitTableThreshold', 'tier1MaxTables', 'tier2MinTables', 'tier2Minutes',
+        'tier3MinTables', 'tier3Minutes', 'callHoldMinutes', 'cutoffTime',
+        'beforeCutoffMaxTablesPerHour', 'afterCutoffMaxTablesPerHour',
+        'holdAlertMinutes', 'reservationLateMinutes', 'updatedAt'
+      ]) &&
+      data.queueOpen is bool &&
+      data.reservationsOpen is bool &&
+      data.maxQueueTables is number && data.maxQueueTables >= 1 && data.maxQueueTables <= 50 &&
+      data.maxPartySizePerScan is number && data.maxPartySizePerScan >= 1 && data.maxPartySizePerScan <= 20 &&
+      data.splitTableThreshold is number && data.splitTableThreshold >= 2 && data.splitTableThreshold <= 12 &&
+      data.tier1MaxTables is number && data.tier1MaxTables >= 0 && data.tier1MaxTables <= 20 &&
+      data.tier2MinTables is number && data.tier2MinTables >= 1 && data.tier2MinTables <= 30 &&
+      data.tier2Minutes is number && data.tier2Minutes >= 5 && data.tier2Minutes <= 180 &&
+      data.tier3MinTables is number && data.tier3MinTables >= 1 && data.tier3MinTables <= 40 &&
+      data.tier3Minutes is number && data.tier3Minutes >= 5 && data.tier3Minutes <= 240 &&
+      data.callHoldMinutes is number && data.callHoldMinutes >= 1 && data.callHoldMinutes <= 30 &&
+      data.cutoffTime is string && data.cutoffTime.size() == 5 && data.cutoffTime.matches('^\\d{2}:\\d{2}$') &&
+      data.beforeCutoffMaxTablesPerHour is number && data.beforeCutoffMaxTablesPerHour >= 0 && data.beforeCutoffMaxTablesPerHour <= 20 &&
+      data.afterCutoffMaxTablesPerHour is number && data.afterCutoffMaxTablesPerHour >= 0 && data.afterCutoffMaxTablesPerHour <= 20 &&
+      data.holdAlertMinutes is number && data.holdAlertMinutes >= 5 && data.holdAlertMinutes <= 120 &&
+      data.reservationLateMinutes is number && data.reservationLateMinutes >= 1 && data.reservationLateMinutes <= 60 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStorePrivate(data) {
+      return data.keys().hasAll(['bossPin', 'staffEmails', 'updatedAt']) &&
+        data.keys().hasOnly(['bossPin', 'staffEmails', 'updatedAt']) &&
+        data.bossPin is string && data.bossPin.size() >= 4 && data.bossPin.size() <= 12 && data.bossPin.matches('^[0-9]+$') &&
+        data.staffEmails is list && data.staffEmails.size() <= 20 &&
+        (data.staffEmails.size() == 0 || (data.staffEmails[0] is string && data.staffEmails[0].size() <= 120)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDailyCounter(data) {
+      return data.keys().hasAll(['dateStr', 'lastNumber', 'updatedAt']) &&
+        data.keys().hasOnly(['dateStr', 'lastNumber', 'updatedAt']) &&
+        isValidDateStr(data.dateStr) &&
+        data.lastNumber is number && data.lastNumber >= 1 && data.lastNumber <= 9999 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQueuePublic(data) {
+      return data.keys().hasAll([
+        'id', 'dateStr', 'queueNumber', 'partySize', 'tablesNeeded', 'childChairs',
+        'aheadTablesAtJoin', 'status', 'source', 'acceptedSplitTable', 'acceptedLongWait',
+        'forceUnlocked', 'cancelledBy', 'guestCancelDismissed', 'cancelSecretHash',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'dateStr', 'queueNumber', 'partySize', 'tablesNeeded', 'childChairs',
+        'aheadTablesAtJoin', 'status', 'source', 'acceptedSplitTable', 'acceptedLongWait',
+        'forceUnlocked', 'cancelledBy', 'guestCancelDismissed', 'cancelSecretHash',
+        'cancelTokenUsed', 'createdAt', 'notifiedAt', 'finishedAt', 'actualWaitMinutes', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidDateStr(data.dateStr) &&
+      data.queueNumber is number && data.queueNumber >= 1 && data.queueNumber <= 9999 &&
+      data.partySize is number && data.partySize >= 1 && data.partySize <= 40 &&
+      data.tablesNeeded is number && data.tablesNeeded >= 1 && data.tablesNeeded <= 15 &&
+      data.childChairs is number && data.childChairs >= 0 && data.childChairs <= 15 &&
+      data.aheadTablesAtJoin is number && data.aheadTablesAtJoin >= 0 && data.aheadTablesAtJoin <= 200 &&
+      data.status in ['waiting', 'notified', 'missed', 'seated', 'cancelled'] &&
+      data.source in ['guest', 'staff'] &&
+      data.acceptedSplitTable is bool &&
+      data.acceptedLongWait is bool &&
+      data.forceUnlocked is bool &&
+      data.cancelledBy in ['none', 'guest', 'staff', 'boss'] &&
+      data.guestCancelDismissed is bool &&
+      data.cancelSecretHash is bytes && data.cancelSecretHash.size() == 32 &&
+      (!('cancelTokenUsed' in data) || (data.cancelTokenUsed is string && data.cancelTokenUsed.size() <= 64)) &&
+      data.createdAt is timestamp &&
+      (!('notifiedAt' in data) || data.notifiedAt == null || data.notifiedAt is timestamp) &&
+      (!('finishedAt' in data) || data.finishedAt == null || data.finishedAt is timestamp) &&
+      (!('actualWaitMinutes' in data) || data.actualWaitMinutes == null || (data.actualWaitMinutes is number && data.actualWaitMinutes >= 0 && data.actualWaitMinutes <= 1440)) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidQueuePrivate(data) {
+      return data.keys().hasAll(['ticketId', 'dateStr', 'phone', 'customerName', 'notes', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ticketId', 'dateStr', 'phone', 'customerName', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidId(data.ticketId) &&
+        isValidDateStr(data.dateStr) &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 20 &&
+        data.customerName is string && data.customerName.size() <= 40 &&
+        data.notes is string && data.notes.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPhoneLookup(data) {
+      return data.keys().hasAll(['ticketId', 'dateStr', 'queueNumber', 'cancelSecret', 'updatedAt']) &&
+        data.keys().hasOnly(['ticketId', 'dateStr', 'queueNumber', 'cancelSecret', 'updatedAt']) &&
+        isValidId(data.ticketId) &&
+        isValidDateStr(data.dateStr) &&
+        data.queueNumber is number && data.queueNumber >= 1 && data.queueNumber <= 9999 &&
+        data.cancelSecret is string && data.cancelSecret.size() >= 16 && data.cancelSecret.size() <= 64 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReservation(data) {
+      return data.keys().hasAll([
+        'id', 'dateStr', 'timeStr', 'customerName', 'phone', 'partySize',
+        'tablesNeeded', 'childChairs', 'notes', 'acceptedSplitTable',
+        'isOverbooked', 'isBossOverride', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'dateStr', 'timeStr', 'customerName', 'phone', 'partySize',
+        'tablesNeeded', 'childChairs', 'notes', 'acceptedSplitTable',
+        'isOverbooked', 'isBossOverride', 'status', 'createdAt', 'finishedAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidDateStr(data.dateStr) &&
+      data.timeStr is string && data.timeStr.size() == 5 && data.timeStr.matches('^\\d{2}:\\d{2}$') &&
+      data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 40 &&
+      data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 20 &&
+      data.partySize is number && data.partySize >= 1 && data.partySize <= 40 &&
+      data.tablesNeeded is number && data.tablesNeeded >= 1 && data.tablesNeeded <= 15 &&
+      data.childChairs is number && data.childChairs >= 0 && data.childChairs <= 15 &&
+      data.notes is string && data.notes.size() <= 200 &&
+      data.acceptedSplitTable is bool &&
+      data.isOverbooked is bool &&
+      data.isBossOverride is bool &&
+      data.status in ['confirmed', 'seated', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      (!('finishedAt' in data) || data.finishedAt == null || data.finishedAt is timestamp) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isQueueOpenForGuest() {
+      return !exists(/databases/$(database)/documents/store/settings) ||
+        get(/databases/$(database)/documents/store/settings).data.queueOpen == true;
+    }
+
+    // Connection test endpoint
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Public store settings (no PII or PIN)
+    match /store/settings {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidStoreSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidStoreSettings(incoming()) &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isStoreStaff() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['queueOpen', 'maxQueueTables', 'updatedAt'])
+          )
+        );
+    }
+
+    // Restricted store config (PIN & staff list)
+    match /store_private/config {
+      allow get: if isStoreStaff();
+      allow list: if false;
+      allow create, update: if isAdmin() &&
+        isValidStorePrivate(incoming()) &&
+        incoming().updatedAt == request.time;
+    }
+
+    // Daily sequential counters
+    match /daily_counters/{dateStr} {
+      allow get: if isValidDateStr(dateStr);
+      allow list: if false;
+      allow create: if isValidDateStr(dateStr) &&
+        isValidDailyCounter(incoming()) &&
+        incoming().dateStr == dateStr &&
+        incoming().lastNumber == 1 &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidDateStr(dateStr) &&
+        isValidDailyCounter(incoming()) &&
+        incoming().dateStr == existing().dateStr &&
+        incoming().lastNumber == existing().lastNumber + 1 &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['lastNumber', 'updatedAt']) &&
+        incoming().updatedAt == request.time;
+    }
+
+    // Public queue tickets (non-PII)
+    match /queue_public/{ticketId} {
+      allow get: if isValidId(ticketId);
+      allow list: if resource.data.dateStr is string && resource.data.dateStr.size() == 10;
+      allow create: if isValidId(ticketId) &&
+        isValidQueuePublic(incoming()) &&
+        incoming().id == ticketId &&
+        incoming().status == 'waiting' &&
+        incoming().cancelledBy == 'none' &&
+        incoming().guestCancelDismissed == false &&
+        incoming().forceUnlocked == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        ((incoming().source == 'guest' && isQueueOpenForGuest()) || (incoming().source == 'staff' && isStoreStaff())) &&
+        existsAfter(/databases/$(database)/documents/queue_private/$(ticketId)) &&
+        existsAfter(/databases/$(database)/documents/daily_counters/$(incoming().dateStr));
+      allow update: if isValidId(ticketId) &&
+        isValidQueuePublic(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().dateStr == existing().dateStr &&
+        incoming().queueNumber == existing().queueNumber &&
+        incoming().partySize == existing().partySize &&
+        incoming().tablesNeeded == existing().tablesNeeded &&
+        incoming().cancelSecretHash == existing().cancelSecretHash &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Boss override & rescue
+          isAdmin() ||
+          // Staff notify / miss
+          (
+            isStoreStaff() &&
+            existing().status in ['waiting', 'notified', 'missed'] &&
+            incoming().status in ['notified', 'missed'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notifiedAt', 'updatedAt'])
+          ) ||
+          // Staff seat / cancel
+          (
+            isStoreStaff() &&
+            existing().status in ['waiting', 'notified', 'missed'] &&
+            incoming().status in ['seated', 'cancelled'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'finishedAt', 'actualWaitMinutes', 'cancelledBy', 'updatedAt'])
+          ) ||
+          // Staff dismiss guest self-cancel notification card
+          (
+            isStoreStaff() &&
+            existing().status == 'cancelled' &&
+            existing().cancelledBy == 'guest' &&
+            incoming().guestCancelDismissed == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['guestCancelDismissed', 'updatedAt'])
+          ) ||
+          // Guest self-cancel verified via SHA-256 secret
+          (
+            existing().status in ['waiting', 'notified', 'missed'] &&
+            incoming().status == 'cancelled' &&
+            incoming().cancelledBy == 'guest' &&
+            incoming().guestCancelDismissed == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'cancelledBy', 'finishedAt', 'actualWaitMinutes', 'cancelTokenUsed', 'updatedAt']) &&
+            incoming().cancelTokenUsed is string &&
+            incoming().cancelTokenUsed.size() >= 16 &&
+            incoming().cancelTokenUsed.size() <= 64 &&
+            hashing.sha256(incoming().cancelTokenUsed.toUtf8()) == existing().cancelSecretHash
+          )
+        );
+    }
+
+    // Isolated PII and staff notes for queue tickets
+    match /queue_private/{ticketId} {
+      allow get: if isStoreStaff() && isValidId(ticketId);
+      allow list: if isStoreStaff() && resource.data.dateStr is string && resource.data.dateStr.size() == 10;
+      allow create: if isValidId(ticketId) &&
+        isValidQueuePrivate(incoming()) &&
+        incoming().ticketId == ticketId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/queue_public/$(ticketId));
+      allow update: if isStoreStaff() &&
+        isValidId(ticketId) &&
+        isValidQueuePrivate(incoming()) &&
+        incoming().ticketId == existing().ticketId &&
+        incoming().dateStr == existing().dateStr &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'customerName', 'updatedAt']);
+    }
+
+    // Hashed phone lookup index (get-only)
+    match /phone_lookup/{lookupId} {
+      allow get: if isValidId(lookupId);
+      allow list: if false;
+      allow create: if isValidId(lookupId) &&
+        isValidPhoneLookup(incoming()) &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/queue_public/$(incoming().ticketId));
+      allow update: if isValidId(lookupId) &&
+        isValidPhoneLookup(incoming()) &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/queue_public/$(incoming().ticketId)) && (
+          isStoreStaff() ||
+          get(/databases/$(database)/documents/queue_public/$(existing().ticketId)).data.status in ['seated', 'cancelled']
+        );
+    }
+
+    // Internal reservations (Staff & Admin only)
+    match /reservations/{resId} {
+      allow get: if isStoreStaff() && isValidId(resId);
+      allow list: if isStoreStaff() && resource.data.dateStr is string && resource.data.dateStr.size() == 10;
+      allow create: if isStoreStaff() &&
+        isValidId(resId) &&
+        isValidReservation(incoming()) &&
+        incoming().id == resId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isStoreStaff() &&
+        isValidId(resId) &&
+        isValidReservation(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().status == 'confirmed' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'finishedAt', 'notes', 'updatedAt'])
+          )
+        );
+    }
+  }
+}

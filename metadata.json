@@ -1,0 +1,6 @@
+{
+  "name": "候位訂位整合系統",
+  "description": "現場掃碼候位、員工單手控台與老闆遠端訂位管控整合系統（支援 PWA 即時雲端同步）",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

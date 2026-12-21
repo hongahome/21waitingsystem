@@ -1,0 +1,214 @@
+{
+  "entities": {
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Publicly readable restaurant queue and reservation configuration parameters (no PII or secrets).",
+      "type": "object",
+      "properties": {
+        "queueOpen": { "type": "boolean", "description": "Whether walk-in QR ticket issuance is currently open." },
+        "reservationsOpen": { "type": "boolean", "description": "Whether internal reservation intake is enabled." },
+        "maxQueueTables": { "type": "number", "description": "Maximum waiting tables allowed in walk-in queue (default 13)." },
+        "maxPartySizePerScan": { "type": "number", "description": "Maximum party size allowed per QR scan (default 8)." },
+        "splitTableThreshold": { "type": "number", "description": "Party size threshold requiring split-table consent (default 5)." },
+        "tier1MaxTables": { "type": "number", "description": "Max cumulative tables for tier 1 (no time displayed, default 4)." },
+        "tier2MinTables": { "type": "number", "description": "Min cumulative tables for tier 2 wait notice (default 5)." },
+        "tier2Minutes": { "type": "number", "description": "Tier 2 estimated wait minutes (default 30)." },
+        "tier3MinTables": { "type": "number", "description": "Min cumulative tables for tier 3 confirmation modal (default 9)." },
+        "tier3Minutes": { "type": "number", "description": "Tier 3 estimated wait minutes (default 45)." },
+        "callHoldMinutes": { "type": "number", "description": "Minutes after notification before turning overdue red (default 5)." },
+        "cutoffTime": { "type": "string", "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$", "description": "Daily reservation cutoff time (default 18:00)." },
+        "beforeCutoffMaxTablesPerHour": { "type": "number", "description": "Max reserved tables per hour before cutoff (default 3)." },
+        "afterCutoffMaxTablesPerHour": { "type": "number", "description": "Max reserved tables per hour from cutoff onward (default 2)." },
+        "holdAlertMinutes": { "type": "number", "description": "Minutes prior to reservation arrival to trigger hold banner (default 30)." },
+        "reservationLateMinutes": { "type": "number", "description": "Minutes past reservation time before turning red (default 10)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp." }
+      },
+      "required": [
+        "queueOpen",
+        "reservationsOpen",
+        "maxQueueTables",
+        "maxPartySizePerScan",
+        "splitTableThreshold",
+        "tier1MaxTables",
+        "tier2MinTables",
+        "tier2Minutes",
+        "tier3MinTables",
+        "tier3Minutes",
+        "callHoldMinutes",
+        "cutoffTime",
+        "beforeCutoffMaxTablesPerHour",
+        "afterCutoffMaxTablesPerHour",
+        "holdAlertMinutes",
+        "reservationLateMinutes",
+        "updatedAt"
+      ]
+    },
+    "StorePrivateConfig": {
+      "title": "StorePrivateConfig",
+      "description": "Restricted store configuration storing Boss PIN and authorized staff emails.",
+      "type": "object",
+      "properties": {
+        "bossPin": { "type": "string", "minLength": 4, "maxLength": 12, "pattern": "^[0-9]{4,12}$", "description": "Boss console PIN code (default 2121)." },
+        "staffEmails": { "type": "array", "description": "Authorized staff Google emails (max 20)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp." }
+      },
+      "required": ["bossPin", "staffEmails", "updatedAt"]
+    },
+    "DailyCounter": {
+      "title": "DailyCounter",
+      "description": "Daily sequential queue ticket counter starting from 01 each day.",
+      "type": "object",
+      "properties": {
+        "dateStr": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Date key YYYY-MM-DD." },
+        "lastNumber": { "type": "number", "description": "Latest issued ticket number for the day." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp." }
+      },
+      "required": ["dateStr", "lastNumber", "updatedAt"]
+    },
+    "QueuePublic": {
+      "title": "QueuePublic",
+      "description": "Non-PII public queue ticket status and wait metrics for real-time guest and staff sync.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateStr": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "queueNumber": { "type": "number" },
+        "partySize": { "type": "number" },
+        "tablesNeeded": { "type": "number" },
+        "childChairs": { "type": "number" },
+        "aheadTablesAtJoin": { "type": "number" },
+        "status": { "type": "string", "enum": ["waiting", "notified", "missed", "seated", "cancelled"] },
+        "source": { "type": "string", "enum": ["guest", "staff"] },
+        "acceptedSplitTable": { "type": "boolean" },
+        "acceptedLongWait": { "type": "boolean" },
+        "forceUnlocked": { "type": "boolean" },
+        "cancelledBy": { "type": "string", "enum": ["none", "guest", "staff", "boss"] },
+        "guestCancelDismissed": { "type": "boolean" },
+        "cancelSecretHash": { "type": "string", "description": "Firestore Bytes SHA-256 hash of guest cancel secret." },
+        "cancelTokenUsed": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "notifiedAt": { "type": "string", "format": "date-time" },
+        "finishedAt": { "type": "string", "format": "date-time" },
+        "actualWaitMinutes": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "dateStr",
+        "queueNumber",
+        "partySize",
+        "tablesNeeded",
+        "childChairs",
+        "aheadTablesAtJoin",
+        "status",
+        "source",
+        "acceptedSplitTable",
+        "acceptedLongWait",
+        "forceUnlocked",
+        "cancelledBy",
+        "guestCancelDismissed",
+        "cancelSecretHash",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QueuePrivate": {
+      "title": "QueuePrivate",
+      "description": "Isolated PII and internal staff notes for a queue ticket.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateStr": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 20, "pattern": "^[0-9+\\-\\s]{6,20}$" },
+        "customerName": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "dateStr", "phone", "customerName", "notes", "createdAt", "updatedAt"]
+    },
+    "PhoneLookup": {
+      "title": "PhoneLookup",
+      "description": "Hashed phone-to-ticket lookup document (get-only, list forbidden) so guests recover tickets across browsers without exposing PII.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateStr": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "queueNumber": { "type": "number" },
+        "cancelSecret": { "type": "string", "minLength": 16, "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "dateStr", "queueNumber", "cancelSecret", "updatedAt"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Internal restaurant reservation record managed by staff and boss.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateStr": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeStr": { "type": "string", "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 20, "pattern": "^[0-9+\\-\\s]{6,20}$" },
+        "partySize": { "type": "number" },
+        "tablesNeeded": { "type": "number" },
+        "childChairs": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 200 },
+        "acceptedSplitTable": { "type": "boolean" },
+        "isOverbooked": { "type": "boolean" },
+        "isBossOverride": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["confirmed", "seated", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "finishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "dateStr",
+        "timeStr",
+        "customerName",
+        "phone",
+        "partySize",
+        "tablesNeeded",
+        "childChairs",
+        "notes",
+        "acceptedSplitTable",
+        "isOverbooked",
+        "isBossOverride",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/store/settings": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public restaurant queue rules and wait-time thresholds."
+    },
+    "/store_private/config": {
+      "schema": { "$ref": "#/entities/StorePrivateConfig" },
+      "description": "Restricted Boss PIN and authorized staff emails."
+    },
+    "/daily_counters/{dateStr}": {
+      "schema": { "$ref": "#/entities/DailyCounter" },
+      "description": "Sequential ticket counter per date (YYYY-MM-DD)."
+    },
+    "/queue_public/{ticketId}": {
+      "schema": { "$ref": "#/entities/QueuePublic" },
+      "description": "Public queue tickets without PII."
+    },
+    "/queue_private/{ticketId}": {
+      "schema": { "$ref": "#/entities/QueuePrivate" },
+      "description": "Private PII and staff notes for each queue ticket."
+    },
+    "/phone_lookup/{lookupId}": {
+      "schema": { "$ref": "#/entities/PhoneLookup" },
+      "description": "Hashed phone lookup index (get-only) for cross-browser ticket recovery."
+    },
+    "/reservations/{resId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Internal reservations managed by staff and boss."
+    }
+  }
+}
