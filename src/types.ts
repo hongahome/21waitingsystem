@@ -1,1 +1,124 @@
-aW1wb3J0IHsgVGltZXN0YW1wIH0gZnJvbSAnZmlyZWJhc2UvZmlyZXN0b3JlJzsKCmV4cG9ydCB0eXBlIEFwcE1vZGUgPSAnZ3Vlc3QnIHwgJ3N0YWZmJyB8ICdib3NzJzsKCmV4cG9ydCB0eXBlIFRpY2tldFN0YXR1cyA9ICd3YWl0aW5nJyB8ICdub3RpZmllZCcgfCAnbWlzc2VkJyB8ICdzZWF0ZWQnIHwgJ2NhbmNlbGxlZCc7CmV4cG9ydCB0eXBlIENhbmNlbGxlZEJ5ID0gJ25vbmUnIHwgJ2d1ZXN0JyB8ICdzdGFmZicgfCAnYm9zcyc7CmV4cG9ydCB0eXBlIFJlc2VydmF0aW9uU3RhdHVzID0gJ2NvbmZpcm1lZCcgfCAnc2VhdGVkJyB8ICdjYW5jZWxsZWQnOwoKZXhwb3J0IGludGVyZmFjZSBTdG9yZVNldHRpbmdzIHsKICBxdWV1ZU9wZW46IGJvb2xlYW47CiAgcmVzZXJ2YXRpb25zT3BlbjogYm9vbGVhbjsKICBtYXhRdWV1ZVRhYmxlczogbnVtYmVyOwogIG1heFBhcnR5U2l6ZVBlclNjYW46IG51bWJlcjsKICBzcGxpdFRhYmxlVGhyZXNob2xkOiBudW1iZXI7CiAgdGllcjFNYXhUYWJsZXM6IG51bWJlcjsKICB0aWVyMk1pblRhYmxlczogbnVtYmVyOwogIHRpZXIyTWludXRlczogbnVtYmVyOwogIHRpZXIzTWluVGFibGVzOiBudW1iZXI7CiAgdGllcjNNaW51dGVzOiBudW1iZXI7CiAgY2FsbEhvbGRNaW51dGVzOiBudW1iZXI7CiAgY3V0b2ZmVGltZTogc3RyaW5nOwogIGJlZm9yZUN1dG9mZk1heFRhYmxlc1BlckhvdXI6IG51bWJlcjsKICBhZnRlckN1dG9mZk1heFRhYmxlc1BlckhvdXI6IG51bWJlcjsKICBob2xkQWxlcnRNaW51dGVzOiBudW1iZXI7CiAgcmVzZXJ2YXRpb25MYXRlTWludXRlczogbnVtYmVyOwogIHByZU9yZGVyVXJsPzogc3RyaW5nOwogIHVwZGF0ZWRBdD86IFRpbWVzdGFtcDsKfQoKZXhwb3J0IGludGVyZmFjZSBTdG9yZVByaXZhdGVDb25maWcgewogIGJvc3NQaW46IHN0cmluZzsKICBzdGFmZkVtYWlsczogc3RyaW5nW107CiAgdXBkYXRlZEF0PzogVGltZXN0YW1wOwp9CgpleHBvcnQgY29uc3QgREVGQVVMVF9TRVRUSU5HUzogU3RvcmVTZXR0aW5ncyA9IHsKICBxdWV1ZU9wZW46IHRydWUsCiAgcmVzZXJ2YXRpb25zT3BlbjogdHJ1ZSwKICBtYXhRdWV1ZVRhYmxlczogMTMsCiAgbWF4UGFydHlTaXplUGVyU2NhbjogOCwKICBzcGxpdFRhYmxlVGhyZXNob2xkOiA1LAogIHRpZXIxTWF4VGFibGVzOiA0LAogIHRpZXIyTWluVGFibGVzOiA1LAogIHRpZXIyTWludXRlczogMzAsCiAgdGllcjNNaW5UYWJsZXM6IDksCiAgdGllcjNNaW51dGVzOiA0NSwKICBjYWxsSG9sZE1pbnV0ZXM6IDUsCiAgY3V0b2ZmVGltZTogJzE4OjAwJywKICBiZWZvcmVDdXRvZmZNYXhUYWJsZXNQZXJIb3VyOiAzLAogIGFmdGVyQ3V0b2ZmTWF4VGFibGVzUGVySG91cjogMiwKICBob2xkQWxlcnRNaW51dGVzOiAzMCwKICByZXNlcnZhdGlvbkxhdGVNaW51dGVzOiAxMCwKICBwcmVPcmRlclVybDogJycsCn07CgpleHBvcnQgY29uc3QgREVGQVVMVF9QUklWQVRFX0NPTkZJRzogU3RvcmVQcml2YXRlQ29uZmlnID0gewogIGJvc3NQaW46ICcyMTIxJywKICBzdGFmZkVtYWlsczogW10sCn07CgpleHBvcnQgaW50ZXJmYWNlIFF1ZXVlVGlja2V0UHVibGljIHsKICBpZDogc3RyaW5nOwogIGRhdGVTdHI6IHN0cmluZzsKICBxdWV1ZU51bWJlcjogbnVtYmVyOwogIHBhcnR5U2l6ZTogbnVtYmVyOwogIHRhYmxlc05lZWRlZDogbnVtYmVyOwogIGNoaWxkQ2hhaXJzOiBudW1iZXI7CiAgYWhlYWRUYWJsZXNBdEpvaW46IG51bWJlcjsKICBzdGF0dXM6IFRpY2tldFN0YXR1czsKICBzb3VyY2U6ICdndWVzdCcgfCAnc3RhZmYnOwogIGFjY2VwdGVkU3BsaXRUYWJsZTogYm9vbGVhbjsKICBhY2NlcHRlZExvbmdXYWl0OiBib29sZWFuOwogIGZvcmNlVW5sb2NrZWQ6IGJvb2xlYW47CiAgY2FuY2VsbGVkQnk6IENhbmNlbGxlZEJ5OwogIGd1ZXN0Q2FuY2VsRGlzbWlzc2VkOiBib29sZWFuOwogIHByZU9yZGVyZWRBdD86IFRpbWVzdGFtcCB8IG51bGw7CiAgcHJlT3JkZXJlZEJ5PzogJ2d1ZXN0JyB8ICdzdGFmZicgfCBudWxsOwogIGNyZWF0ZWRBdDogVGltZXN0YW1wIHwgbnVsbDsKICBub3RpZmllZEF0OiBUaW1lc3RhbXAgfCBudWxsOwogIGZpbmlzaGVkQXQ6IFRpbWVzdGFtcCB8IG51bGw7CiAgYWN0dWFsV2FpdE1pbnV0ZXM6IG51bWJlciB8IG51bGw7CiAgdXBkYXRlZEF0OiBUaW1lc3RhbXAgfCBudWxsOwp9CgpleHBvcnQgaW50ZXJmYWNlIFF1ZXVlVGlja2V0UHJpdmF0ZSB7CiAgdGlja2V0SWQ6IHN0cmluZzsKICBkYXRlU3RyOiBzdHJpbmc7CiAgcGhvbmU6IHN0cmluZzsKICBjdXN0b21lck5hbWU6IHN0cmluZzsKICBub3Rlczogc3RyaW5nOwp9CgpleHBvcnQgaW50ZXJmYWNlIFF1ZXVlVGlja2V0IGV4dGVuZHMgUXVldWVUaWNrZXRQdWJsaWMgewogIHBob25lPzogc3RyaW5nOwogIGN1c3RvbWVyTmFtZT86IHN0cmluZzsKICBub3Rlcz86IHN0cmluZzsKfQoKZXhwb3J0IGludGVyZmFjZSBSZXNlcnZhdGlvbiB7CiAgaWQ6IHN0cmluZzsKICBkYXRlU3RyOiBzdHJpbmc7CiAgdGltZVN0cjogc3RyaW5nOwogIGN1c3RvbWVyTmFtZTogc3RyaW5nOwogIHBob25lOiBzdHJpbmc7CiAgcGFydHlTaXplOiBudW1iZXI7CiAgdGFibGVzTmVlZGVkOiBudW1iZXI7CiAgY2hpbGRDaGFpcnM6IG51bWJlcjsKICBub3Rlczogc3RyaW5nOwogIGFjY2VwdGVkU3BsaXRUYWJsZTogYm9vbGVhbjsKICBpc092ZXJib29rZWQ6IGJvb2xlYW47CiAgaXNCb3NzT3ZlcnJpZGU6IGJvb2xlYW47CiAgc3RhdHVzOiBSZXNlcnZhdGlvblN0YXR1czsKICBjcmVhdGVkQXQ6IFRpbWVzdGFtcCB8IG51bGw7CiAgZmluaXNoZWRBdDogVGltZXN0YW1wIHwgbnVsbDsKICB1cGRhdGVkQXQ6IFRpbWVzdGFtcCB8IG51bGw7Cn0KCmV4cG9ydCBpbnRlcmZhY2UgTG9jYWxHdWVzdFNlc3Npb24gewogIHRpY2tldElkOiBzdHJpbmc7CiAgZGF0ZVN0cjogc3RyaW5nOwogIHF1ZXVlTnVtYmVyOiBudW1iZXI7CiAgY2FuY2VsU2VjcmV0OiBzdHJpbmc7CiAgcGhvbmU6IHN0cmluZzsKfQo=
+import { Timestamp } from 'firebase/firestore';
+
+export type AppMode = 'guest' | 'staff' | 'boss';
+
+export type TicketStatus = 'waiting' | 'notified' | 'missed' | 'seated' | 'cancelled';
+export type CancelledBy = 'none' | 'guest' | 'staff' | 'boss';
+export type ReservationStatus = 'confirmed' | 'seated' | 'cancelled';
+
+export interface StoreSettings {
+  queueOpen: boolean;
+  reservationsOpen: boolean;
+  maxQueueTables: number;
+  maxPartySizePerScan: number;
+  splitTableThreshold: number;
+  tier1MaxTables: number;
+  tier2MinTables: number;
+  tier2Minutes: number;
+  tier3MinTables: number;
+  tier3Minutes: number;
+  callHoldMinutes: number;
+  cutoffTime: string;
+  beforeCutoffMaxTablesPerHour: number;
+  afterCutoffMaxTablesPerHour: number;
+  holdAlertMinutes: number;
+  reservationLateMinutes: number;
+  preOrderUrl?: string;
+  updatedAt?: Timestamp;
+}
+
+export interface StorePrivateConfig {
+  bossPin: string;
+  staffEmails: string[];
+  updatedAt?: Timestamp;
+}
+
+export const DEFAULT_SETTINGS: StoreSettings = {
+  queueOpen: true,
+  reservationsOpen: true,
+  maxQueueTables: 13,
+  maxPartySizePerScan: 8,
+  splitTableThreshold: 5,
+  tier1MaxTables: 4,
+  tier2MinTables: 5,
+  tier2Minutes: 30,
+  tier3MinTables: 9,
+  tier3Minutes: 45,
+  callHoldMinutes: 5,
+  cutoffTime: '18:00',
+  beforeCutoffMaxTablesPerHour: 3,
+  afterCutoffMaxTablesPerHour: 2,
+  holdAlertMinutes: 30,
+  reservationLateMinutes: 10,
+  preOrderUrl: '',
+};
+
+export const DEFAULT_PRIVATE_CONFIG: StorePrivateConfig = {
+  bossPin: '2121',
+  staffEmails: [],
+};
+
+export interface QueueTicketPublic {
+  id: string;
+  dateStr: string;
+  queueNumber: number;
+  partySize: number;
+  tablesNeeded: number;
+  childChairs: number;
+  aheadTablesAtJoin: number;
+  status: TicketStatus;
+  source: 'guest' | 'staff';
+  acceptedSplitTable: boolean;
+  acceptedLongWait: boolean;
+  forceUnlocked: boolean;
+  cancelledBy: CancelledBy;
+  guestCancelDismissed: boolean;
+  preOrderedAt?: Timestamp | null;
+  preOrderedBy?: 'guest' | 'staff' | null;
+  createdAt: Timestamp | null;
+  notifiedAt: Timestamp | null;
+  finishedAt: Timestamp | null;
+  actualWaitMinutes: number | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface QueueTicketPrivate {
+  ticketId: string;
+  dateStr: string;
+  phone: string;
+  customerName: string;
+  notes: string;
+}
+
+export interface QueueTicket extends QueueTicketPublic {
+  phone?: string;
+  customerName?: string;
+  notes?: string;
+}
+
+export interface Reservation {
+  id: string;
+  dateStr: string;
+  timeStr: string;
+  customerName: string;
+  phone: string;
+  partySize: number;
+  tablesNeeded: number;
+  childChairs: number;
+  notes: string;
+  acceptedSplitTable: boolean;
+  isOverbooked: boolean;
+  isBossOverride: boolean;
+  status: ReservationStatus;
+  createdAt: Timestamp | null;
+  finishedAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface LocalGuestSession {
+  ticketId: string;
+  dateStr: string;
+  queueNumber: number;
+  cancelSecret: string;
+  phone: string;
+}
