@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -43,6 +43,35 @@ const LS_BOSS_UNLOCKED = 'boss_console_unlocked_v1';
 
 type BossTab = 'live' | 'calendar' | 'settings' | 'analytics';
 
+function areSettingsEqual(a: StoreSettings, b: StoreSettings): boolean {
+  return (
+    a.queueOpen === b.queueOpen &&
+    a.reservationsOpen === b.reservationsOpen &&
+    a.maxQueueTables === b.maxQueueTables &&
+    a.maxPartySizePerScan === b.maxPartySizePerScan &&
+    a.splitTableThreshold === b.splitTableThreshold &&
+    a.tier1MaxTables === b.tier1MaxTables &&
+    a.tier2MinTables === b.tier2MinTables &&
+    a.tier2Minutes === b.tier2Minutes &&
+    a.tier3MinTables === b.tier3MinTables &&
+    a.tier3Minutes === b.tier3Minutes &&
+    a.callHoldMinutes === b.callHoldMinutes &&
+    a.cutoffTime === b.cutoffTime &&
+    a.beforeCutoffMaxTablesPerHour === b.beforeCutoffMaxTablesPerHour &&
+    a.afterCutoffMaxTablesPerHour === b.afterCutoffMaxTablesPerHour &&
+    a.holdAlertMinutes === b.holdAlertMinutes &&
+    a.reservationLateMinutes === b.reservationLateMinutes
+  );
+}
+
+function areStringArraysEqual(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((v, idx) => v === b[idx]);
+}
+
+function isValidEmailFormat(email: string): boolean {
+  return email.length >= 3 && email.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 interface Props {
   todayStr: string;
   nowMs: number;
@@ -77,12 +106,17 @@ export const BossView: React.FC<Props> = ({
   const [showStandee, setShowStandee] = useState(false);
   const [calendarDate, setCalendarDate] = useState(todayStr);
 
-  // Settings draft state
+  // Settings draft state (protected against live snapshot overwrites while dirty)
+  const [syncedSettings, setSyncedSettings] = useState<StoreSettings>(settings);
   const [draftSettings, setDraftSettings] = useState<StoreSettings>(settings);
+  const [syncedPrivate, setSyncedPrivate] = useState<StorePrivateConfig>(privateConfig);
   const [draftPin, setDraftPin] = useState(privateConfig.bossPin);
   const [draftStaffEmails, setDraftStaffEmails] = useState<string[]>(privateConfig.staffEmails);
   const [newStaffEmail, setNewStaffEmail] = useState('');
+  const [externalSettingsUpdated, setExternalSettingsUpdated] = useState(false);
+  const [externalPrivateUpdated, setExternalPrivateUpdated] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
+  const [saveError, setSaveError] = useState('');
   const [actionError, setActionError] = useState('');
 
   // Analytics state
@@ -93,13 +127,60 @@ export const BossView: React.FC<Props> = ({
   const [noteTarget, setNoteTarget] = useState<QueueTicket | null>(null);
   const [noteInput, setNoteInput] = useState('');
 
+  const syncedSettingsRef = useRef(syncedSettings);
+  const draftSettingsRef = useRef(draftSettings);
+  syncedSettingsRef.current = syncedSettings;
+  draftSettingsRef.current = draftSettings;
+
+  const syncedPrivateRef = useRef(syncedPrivate);
+  const draftPinRef = useRef(draftPin);
+  const draftStaffEmailsRef = useRef(draftStaffEmails);
+  const newStaffEmailRef = useRef(newStaffEmail);
+  syncedPrivateRef.current = syncedPrivate;
+  draftPinRef.current = draftPin;
+  draftStaffEmailsRef.current = draftStaffEmails;
+  newStaffEmailRef.current = newStaffEmail;
+
   useEffect(() => {
+    if (areSettingsEqual(settings, syncedSettingsRef.current)) {
+      setExternalSettingsUpdated(false);
+      return;
+    }
+    const isDirty = !areSettingsEqual(draftSettingsRef.current, syncedSettingsRef.current);
+    if (isDirty) {
+      setExternalSettingsUpdated(true);
+      return;
+    }
+    syncedSettingsRef.current = settings;
+    draftSettingsRef.current = settings;
+    setSyncedSettings(settings);
     setDraftSettings(settings);
+    setExternalSettingsUpdated(false);
   }, [settings]);
 
   useEffect(() => {
+    const incomingSameAsSynced =
+      privateConfig.bossPin === syncedPrivateRef.current.bossPin &&
+      areStringArraysEqual(privateConfig.staffEmails, syncedPrivateRef.current.staffEmails);
+    if (incomingSameAsSynced) {
+      setExternalPrivateUpdated(false);
+      return;
+    }
+    const isDirty =
+      draftPinRef.current !== syncedPrivateRef.current.bossPin ||
+      !areStringArraysEqual(draftStaffEmailsRef.current, syncedPrivateRef.current.staffEmails) ||
+      newStaffEmailRef.current.trim() !== '';
+    if (isDirty) {
+      setExternalPrivateUpdated(true);
+      return;
+    }
+    syncedPrivateRef.current = privateConfig;
+    draftPinRef.current = privateConfig.bossPin;
+    draftStaffEmailsRef.current = privateConfig.staffEmails;
+    setSyncedPrivate(privateConfig);
     setDraftPin(privateConfig.bossPin);
     setDraftStaffEmails(privateConfig.staffEmails);
+    setExternalPrivateUpdated(false);
   }, [privateConfig]);
 
   useEffect(() => {
@@ -185,28 +266,70 @@ export const BossView: React.FC<Props> = ({
   };
 
   const handleQuickToggle = async (patch: Partial<StoreSettings>) => {
+    setActionError('');
     try {
       await bossUpdateSettings({ ...settings, ...patch });
-      setActionError('');
     } catch {
       setActionError('操作失敗，請再試一次');
     }
   };
 
+  const handleDiscardAndReloadLatest = () => {
+    syncedSettingsRef.current = settings;
+    draftSettingsRef.current = settings;
+    setSyncedSettings(settings);
+    setDraftSettings(settings);
+
+    syncedPrivateRef.current = privateConfig;
+    draftPinRef.current = privateConfig.bossPin;
+    draftStaffEmailsRef.current = privateConfig.staffEmails;
+    newStaffEmailRef.current = '';
+    setSyncedPrivate(privateConfig);
+    setDraftPin(privateConfig.bossPin);
+    setDraftStaffEmails(privateConfig.staffEmails);
+    setNewStaffEmail('');
+    setExternalSettingsUpdated(false);
+    setExternalPrivateUpdated(false);
+    setSaveError('');
+    setActionError('');
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaveMessage('');
+    setSaveError('');
+    setActionError('');
     if (!/^[0-9]{4,12}$/.test(draftPin)) {
-      setSaveMessage('後台密碼須為 4～12 碼數字');
+      setSaveError('後台密碼須為 4～12 碼數字');
       return;
     }
+    if (draftSettings.tier1MaxTables >= draftSettings.tier2MinTables) {
+      setSaveError('「免顯示時間桌數上限」須小於「中段門檻（第 X 桌起）」');
+      return;
+    }
+    if (draftSettings.tier2MinTables >= draftSettings.tier3MinTables) {
+      setSaveError('「中段門檻（第 X 桌起）」須小於「滿輪詢問門檻（第 X 桌起）」');
+      return;
+    }
+    if (draftStaffEmails.some((em) => !isValidEmailFormat(em))) {
+      setSaveError('授權員工名單中包含格式不正確的 Email，請修正後再儲存');
+      return;
+    }
+    const nextPrivate: StorePrivateConfig = {
+      bossPin: draftPin,
+      staffEmails: draftStaffEmails,
+    };
     try {
       await bossUpdateSettings(draftSettings);
-      await bossUpdatePrivateConfig({
-        bossPin: draftPin,
-        staffEmails: draftStaffEmails,
-      });
-      setActionError('');
+      await bossUpdatePrivateConfig(nextPrivate);
+
+      syncedSettingsRef.current = draftSettings;
+      setSyncedSettings(draftSettings);
+      syncedPrivateRef.current = nextPrivate;
+      setSyncedPrivate(nextPrivate);
+      setExternalSettingsUpdated(false);
+      setExternalPrivateUpdated(false);
+
       setSaveMessage('所有參數已同步儲存並即時生效');
       window.setTimeout(() => setSaveMessage(''), 3000);
     } catch {
@@ -365,8 +488,18 @@ export const BossView: React.FC<Props> = ({
           </div>
 
           {actionError && (
-            <div className="rounded-xl bg-red-700 px-4 py-2 text-xs sm:text-sm font-bold text-white">
-              ⚠️ {actionError}
+            <div
+              role="alert"
+              className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-red-700"
+            >
+              <span>{actionError}</span>
+              <button
+                type="button"
+                onClick={() => setActionError('')}
+                className="text-xs font-bold underline shrink-0"
+              >
+                關閉
+              </button>
             </div>
           )}
 
@@ -731,6 +864,21 @@ export const BossView: React.FC<Props> = ({
               </button>
             </div>
 
+            {(externalSettingsUpdated || externalPrivateUpdated) && (
+              <div className="rounded-2xl border border-amber-400 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <p className="text-xs sm:text-sm font-semibold text-amber-950">
+                  設定已被其他裝置更新；目前為您保留未儲存的草稿內容（按儲存將以您的草稿為準）。
+                </p>
+                <button
+                  type="button"
+                  onClick={handleDiscardAndReloadLatest}
+                  className="min-h-[36px] px-3 rounded-lg bg-white border border-amber-400 text-xs font-bold text-amber-950 hover:bg-amber-100 whitespace-nowrap shrink-0"
+                >
+                  捨棄草稿並載入最新設定
+                </button>
+              </div>
+            )}
+
             <section className="rounded-2xl border border-[#E4E0D8] bg-white p-4 space-y-2.5">
               <h4 className="text-sm font-bold text-[#1A1917]">三端專用網址（客人端不會顯示後台入口）</h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
@@ -830,6 +978,9 @@ export const BossView: React.FC<Props> = ({
                     onChange={(v) => setDraftSettings({ ...draftSettings, tier3Minutes: v })}
                   />
                 </div>
+                <p className="text-[11px] text-[#68645D] leading-relaxed">
+                  三段門檻關係：前 {draftSettings.tier1MaxTables} 桌不顯示時間 → 第 {draftSettings.tier2MinTables} 桌起顯示 {draftSettings.tier2Minutes} 分鐘以上 → 第 {draftSettings.tier3MinTables} 桌起跳出 {draftSettings.tier3Minutes} 分鐘長等候確認。
+                </p>
                 <NumberField
                   label="叫號保留變紅分鐘數"
                   value={draftSettings.callHoldMinutes}
@@ -923,10 +1074,20 @@ export const BossView: React.FC<Props> = ({
                       type="button"
                       onClick={() => {
                         const email = newStaffEmail.trim().toLowerCase();
-                        if (email && !draftStaffEmails.includes(email)) {
-                          setDraftStaffEmails([...draftStaffEmails, email]);
-                          setNewStaffEmail('');
+                        if (!email) return;
+                        if (!isValidEmailFormat(email)) {
+                          setSaveError('請輸入正確的 Google Email 格式（例如 staff@gmail.com）');
+                          return;
                         }
+                        if (draftStaffEmails.length >= 20) {
+                          setSaveError('授權員工名單上限為 20 筆');
+                          return;
+                        }
+                        setSaveError('');
+                        if (!draftStaffEmails.includes(email)) {
+                          setDraftStaffEmails([...draftStaffEmails, email]);
+                        }
+                        setNewStaffEmail('');
                       }}
                       className="min-h-[42px] px-3 rounded-xl bg-[#24211E] text-white text-xs font-bold"
                     >
@@ -955,6 +1116,12 @@ export const BossView: React.FC<Props> = ({
                 </div>
               </section>
             </div>
+
+            {saveError && (
+              <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-semibold text-red-700">
+                {saveError}
+              </div>
+            )}
 
             {saveMessage && (
               <div className="rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-sm font-semibold text-emerald-800">

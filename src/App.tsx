@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { GuestView } from './components/GuestView';
-import { OfflineIndicator, PWAInstallButton } from './components/PWAControls';
+import { OfflineIndicator, PWAInstallButton, PWAUpdatePrompt } from './components/PWAControls';
 import { StaffAuthGate } from './components/StaffAuthGate';
 import { StaffView } from './components/StaffView';
 import { BossView } from './components/BossView';
@@ -225,6 +225,8 @@ export default function App() {
             </div>
           </div>
         </header>
+
+        <PWAUpdatePrompt />
 
         <main className="flex-1">
           {mode === 'guest' && (

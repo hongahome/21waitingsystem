@@ -105,16 +105,17 @@ export function evaluateWaitTier(
     };
   }
 
-  if (cumulativeTables <= settings.tier1MaxTables) {
+  if (cumulativeTables >= settings.tier3MinTables) {
     return {
-      tier: 1,
-      guestMessage: `前面還有 ${aheadGroupsCount} 組（依現場翻桌順序電話通知）`,
-      staffBarText: `目前排 ${aheadGroupsCount} 組（依現場翻桌速度）`,
-      requiresLongWaitConfirm: false,
+      tier: 3,
+      guestMessage: `前面還有 ${aheadGroupsCount} 組｜因店內無用餐時間限制，預計需等候 ${settings.tier3Minutes} 分鐘以上`,
+      staffBarText: `目前排 ${aheadGroupsCount} 組｜無用餐限時，預計 ${settings.tier3Minutes} 分鐘以上`,
+      requiresLongWaitConfirm: true,
     };
   }
 
-  if (cumulativeTables < settings.tier3MinTables) {
+  const effectiveTier2Min = Math.max(1, settings.tier2MinTables);
+  if (cumulativeTables >= effectiveTier2Min) {
     return {
       tier: 2,
       guestMessage: `前面還有 ${aheadGroupsCount} 組｜因店內無用餐時間限制，預計需等候 ${settings.tier2Minutes} 分鐘以上`,
@@ -124,10 +125,10 @@ export function evaluateWaitTier(
   }
 
   return {
-    tier: 3,
-    guestMessage: `前面還有 ${aheadGroupsCount} 組｜因店內無用餐時間限制，預計需等候 ${settings.tier3Minutes} 分鐘以上`,
-    staffBarText: `目前排 ${aheadGroupsCount} 組｜無用餐限時，預計 ${settings.tier3Minutes} 分鐘以上`,
-    requiresLongWaitConfirm: true,
+    tier: 1,
+    guestMessage: `前面還有 ${aheadGroupsCount} 組（依現場翻桌順序電話通知）`,
+    staffBarText: `目前排 ${aheadGroupsCount} 組（依現場翻桌速度）`,
+    requiresLongWaitConfirm: false,
   };
 }
 

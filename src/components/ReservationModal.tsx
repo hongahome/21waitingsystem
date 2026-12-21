@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Clock, X } from 'lucide-react';
-import { createReservation } from '../services/firestoreService';
+import { createReservation, ReservationOverbookError } from '../services/firestoreService';
 import { Reservation, StoreSettings } from '../types';
 import { calcTablesNeeded, get15MinSlots, getTodayDateStr, normalizePhone } from '../utils/queueLogic';
 
@@ -41,6 +41,11 @@ export const ReservationModal: React.FC<Props> = ({
   const [notes, setNotes] = useState('');
   const [acceptedSplitTable, setAcceptedSplitTable] = useState(false);
   const [showOverbookWarning, setShowOverbookWarning] = useState(false);
+  const [serverOverbookInfo, setServerOverbookInfo] = useState<{
+    currentHourTables: number;
+    hourLimit: number;
+    partyTooLarge: boolean;
+  } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -49,6 +54,7 @@ export const ReservationModal: React.FC<Props> = ({
       setDateStr(defaultDateStr || getTodayDateStr());
       setErrorMsg('');
       setShowOverbookWarning(false);
+      setServerOverbookInfo(null);
     }
   }, [open, defaultDateStr]);
 
@@ -112,7 +118,7 @@ export const ReservationModal: React.FC<Props> = ({
         childChairs,
         notes,
         acceptedSplitTable: needsSplitConsent ? acceptedSplitTable : true,
-        isOverbooked: triggersGuard && confirmOverbook,
+        isOverbooked: (triggersGuard || serverOverbookInfo !== null) && confirmOverbook,
         isBossOverride: isBossMode && !settings.reservationsOpen,
       });
 
@@ -132,10 +138,21 @@ export const ReservationModal: React.FC<Props> = ({
       setNotes('');
       setAcceptedSplitTable(false);
       setShowOverbookWarning(false);
+      setServerOverbookInfo(null);
       onClose();
       if (onCreated) onCreated(summary);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : '儲存訂位失敗，請確認已登入授權帳號');
+      if (err instanceof ReservationOverbookError) {
+        setServerOverbookInfo({
+          currentHourTables: err.currentHourTables,
+          hourLimit: err.hourLimit,
+          partyTooLarge: err.partyTooLarge,
+        });
+        setShowOverbookWarning(true);
+        setErrorMsg(`另一裝置剛登記同時段訂位，目前累積已訂 ${err.currentHourTables} 桌（上限 ${err.hourLimit} 桌），請重新確認是否超接。`);
+      } else {
+        setErrorMsg(err instanceof Error ? err.message : '儲存訂位失敗，請確認已登入授權帳號');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -332,9 +349,9 @@ export const ReservationModal: React.FC<Props> = ({
                     ⚠️ 此時段已達訂位防呆上限！請先確認現場散客與空桌狀況
                   </p>
                   <p className="text-xs text-red-700 mt-1">
-                    {isLargeParty
+                    {serverOverbookInfo?.partyTooLarge || isLargeParty
                       ? `訂位人數 ${partySize} 位超過單組掃碼上限（${settings.maxPartySizePerScan} 位）。`
-                      : `${hourBucket}:00 時段已訂 ${currentHourTables} 桌，加此筆共 ${currentHourTables + tablesNeeded} 桌（上限 ${hourLimit} 桌）。`}
+                      : `${hourBucket}:00 時段已訂 ${serverOverbookInfo?.currentHourTables ?? currentHourTables} 桌，加此筆共 ${(serverOverbookInfo?.currentHourTables ?? currentHourTables) + tablesNeeded} 桌（上限 ${serverOverbookInfo?.hourLimit ?? hourLimit} 桌）。`}
                   </p>
                 </div>
               </div>

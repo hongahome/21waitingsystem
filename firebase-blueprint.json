@@ -179,6 +179,18 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "ReservationHourCount": {
+      "title": "ReservationHourCount",
+      "description": "Atomic hourly reservation table counter document used inside runTransaction to prevent concurrent hourly overbooking.",
+      "type": "object",
+      "properties": {
+        "dateStr": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "hourBucket": { "type": "string", "maxLength": 2, "pattern": "^\\d{2}$" },
+        "confirmedTables": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateStr", "hourBucket", "confirmedTables", "updatedAt"]
     }
   },
   "firestore": {
@@ -209,6 +221,10 @@
     "/reservations/{resId}": {
       "schema": { "$ref": "#/entities/Reservation" },
       "description": "Internal reservations managed by staff and boss."
+    },
+    "/reservation_hour_counts/{slotId}": {
+      "schema": { "$ref": "#/entities/ReservationHourCount" },
+      "description": "Atomic per-date per-hour confirmed table count for concurrent overbooking protection."
     }
   }
 }

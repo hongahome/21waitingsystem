@@ -80,12 +80,40 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidStaffEmailAt(emails, idx) {
+      return emails.size() <= idx || (
+        emails[idx] is string &&
+        emails[idx].size() >= 3 &&
+        emails[idx].size() <= 120 &&
+        emails[idx].matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+      );
+    }
+
     function isValidStorePrivate(data) {
       return data.keys().hasAll(['bossPin', 'staffEmails', 'updatedAt']) &&
         data.keys().hasOnly(['bossPin', 'staffEmails', 'updatedAt']) &&
         data.bossPin is string && data.bossPin.size() >= 4 && data.bossPin.size() <= 12 && data.bossPin.matches('^[0-9]+$') &&
         data.staffEmails is list && data.staffEmails.size() <= 20 &&
-        (data.staffEmails.size() == 0 || (data.staffEmails[0] is string && data.staffEmails[0].size() <= 120)) &&
+        isValidStaffEmailAt(data.staffEmails, 0) &&
+        isValidStaffEmailAt(data.staffEmails, 1) &&
+        isValidStaffEmailAt(data.staffEmails, 2) &&
+        isValidStaffEmailAt(data.staffEmails, 3) &&
+        isValidStaffEmailAt(data.staffEmails, 4) &&
+        isValidStaffEmailAt(data.staffEmails, 5) &&
+        isValidStaffEmailAt(data.staffEmails, 6) &&
+        isValidStaffEmailAt(data.staffEmails, 7) &&
+        isValidStaffEmailAt(data.staffEmails, 8) &&
+        isValidStaffEmailAt(data.staffEmails, 9) &&
+        isValidStaffEmailAt(data.staffEmails, 10) &&
+        isValidStaffEmailAt(data.staffEmails, 11) &&
+        isValidStaffEmailAt(data.staffEmails, 12) &&
+        isValidStaffEmailAt(data.staffEmails, 13) &&
+        isValidStaffEmailAt(data.staffEmails, 14) &&
+        isValidStaffEmailAt(data.staffEmails, 15) &&
+        isValidStaffEmailAt(data.staffEmails, 16) &&
+        isValidStaffEmailAt(data.staffEmails, 17) &&
+        isValidStaffEmailAt(data.staffEmails, 18) &&
+        isValidStaffEmailAt(data.staffEmails, 19) &&
         data.updatedAt is timestamp;
     }
 
@@ -182,6 +210,15 @@ service cloud.firestore {
       data.createdAt is timestamp &&
       (!('finishedAt' in data) || data.finishedAt == null || data.finishedAt is timestamp) &&
       data.updatedAt is timestamp;
+    }
+
+    function isValidReservationHourCount(data) {
+      return data.keys().hasAll(['dateStr', 'hourBucket', 'confirmedTables', 'updatedAt']) &&
+        data.keys().hasOnly(['dateStr', 'hourBucket', 'confirmedTables', 'updatedAt']) &&
+        isValidDateStr(data.dateStr) &&
+        data.hourBucket is string && data.hourBucket.size() == 2 && data.hourBucket.matches('^\\d{2}$') &&
+        data.confirmedTables is number && data.confirmedTables >= 0 && data.confirmedTables <= 100 &&
+        data.updatedAt is timestamp;
     }
 
     function isQueueOpenForGuest() {
@@ -338,6 +375,25 @@ service cloud.firestore {
         );
     }
 
+    // Atomic hourly reservation table counter (Staff & Admin only)
+    match /reservation_hour_counts/{slotId} {
+      allow get: if isStoreStaff() && isValidId(slotId);
+      allow list: if false;
+      allow create: if isStoreStaff() &&
+        isValidId(slotId) &&
+        slotId.matches('^\\d{4}-\\d{2}-\\d{2}_\\d{2}$') &&
+        isValidReservationHourCount(incoming()) &&
+        slotId == incoming().dateStr + '_' + incoming().hourBucket &&
+        incoming().updatedAt == request.time;
+      allow update: if isStoreStaff() &&
+        isValidId(slotId) &&
+        isValidReservationHourCount(incoming()) &&
+        incoming().dateStr == existing().dateStr &&
+        incoming().hourBucket == existing().hourBucket &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['confirmedTables', 'updatedAt']);
+    }
+
     // Internal reservations (Staff & Admin only)
     match /reservations/{resId} {
       allow get: if isStoreStaff() && isValidId(resId);
@@ -347,7 +403,8 @@ service cloud.firestore {
         isValidReservation(incoming()) &&
         incoming().id == resId &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/reservation_hour_counts/$(incoming().dateStr + '_' + incoming().timeStr[0:2]));
       allow update: if isStoreStaff() &&
         isValidId(resId) &&
         isValidReservation(incoming()) &&

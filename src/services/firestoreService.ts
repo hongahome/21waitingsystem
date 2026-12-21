@@ -3,6 +3,7 @@ import {
   Timestamp,
   collection,
   doc,
+  documentId,
   getDoc,
   getDocs,
   limit,
@@ -46,6 +47,30 @@ export class DuplicateActiveTicketError extends Error {
     this.ticketId = ticketId;
     this.queueNumber = queueNumber;
     this.cancelSecret = cancelSecret;
+  }
+}
+
+export class ReservationOverbookError extends Error {
+  currentHourTables: number;
+  hourLimit: number;
+  tablesNeeded: number;
+  partyTooLarge: boolean;
+
+  constructor(
+    currentHourTables: number,
+    hourLimit: number,
+    tablesNeeded: number,
+    partyTooLarge: boolean,
+  ) {
+    super(
+      partyTooLarge
+        ? `訂位人數需 ${tablesNeeded} 桌，已超過單組上限`
+        : `此時段已訂 ${currentHourTables} 桌，加此筆共 ${currentHourTables + tablesNeeded} 桌（上限 ${hourLimit} 桌）`,
+    );
+    this.currentHourTables = currentHourTables;
+    this.hourLimit = hourLimit;
+    this.tablesNeeded = tablesNeeded;
+    this.partyTooLarge = partyTooLarge;
   }
 }
 
@@ -127,7 +152,8 @@ export function subscribeDateQueuePublic(
   const q = query(
     collection(db, 'queue_public'),
     where('dateStr', '==', dateStr),
-    limit(200),
+    orderBy(documentId(), 'desc'),
+    limit(500),
   );
   return onSnapshot(
     q,
@@ -175,7 +201,8 @@ export function subscribeDateQueuePrivate(
   const q = query(
     collection(db, 'queue_private'),
     where('dateStr', '==', dateStr),
-    limit(200),
+    orderBy(documentId(), 'desc'),
+    limit(500),
   );
   return onSnapshot(
     q,
@@ -205,7 +232,8 @@ export function subscribeReservations(
   const q = query(
     collection(db, 'reservations'),
     where('dateStr', '>=', fromDateStr),
-    limit(200),
+    orderBy('dateStr', 'asc'),
+    limit(500),
   );
   return onSnapshot(
     q,
@@ -554,27 +582,106 @@ export interface CreateReservationInput {
 export async function createReservation(input: CreateReservationInput): Promise<string> {
   const resId = `${input.dateStr}_R_${generateRandomHex(6)}`;
   const tablesNeeded = calcTablesNeeded(input.partySize);
+  const hourBucket = input.timeStr.slice(0, 2);
+  const slotId = `${input.dateStr}_${hourBucket}`;
+  const settingsRef = doc(db, 'store', 'settings');
+  const hourCountRef = doc(db, 'reservation_hour_counts', slotId);
+  const resRef = doc(db, 'reservations', resId);
+
   try {
-    await setDoc(doc(db, 'reservations', resId), {
-      id: resId,
-      dateStr: input.dateStr,
-      timeStr: input.timeStr,
-      customerName: input.customerName.trim().slice(0, 40),
-      phone: normalizePhone(input.phone).slice(0, 20),
-      partySize: input.partySize,
-      tablesNeeded,
-      childChairs: input.childChairs,
-      notes: input.notes.trim().slice(0, 200),
-      acceptedSplitTable: input.acceptedSplitTable,
-      isOverbooked: input.isOverbooked,
-      isBossOverride: input.isBossOverride,
-      status: 'confirmed',
-      createdAt: serverTimestamp(),
-      finishedAt: null,
-      updatedAt: serverTimestamp(),
+    // Seed initial hourly count from existing reservations only if the counter doc doesn't exist yet
+    let seedConfirmedTables = 0;
+    const preCheckHourSnap = await getDoc(hourCountRef);
+    if (!preCheckHourSnap.exists()) {
+      const sameDateSnap = await getDocs(
+        query(collection(db, 'reservations'), where('dateStr', '==', input.dateStr)),
+      );
+      for (const d of sameDateSnap.docs) {
+        const r = d.data() as Reservation;
+        if (r.status === 'confirmed' && r.timeStr.slice(0, 2) === hourBucket) {
+          seedConfirmedTables += r.tablesNeeded || 0;
+        }
+      }
+    }
+
+    await runTransaction(db, async (tx) => {
+      const [settingsSnap, hourCountSnap] = await Promise.all([
+        tx.get(settingsRef),
+        tx.get(hourCountRef),
+      ]);
+
+      const liveSettings: StoreSettings = settingsSnap.exists()
+        ? { ...DEFAULT_SETTINGS, ...(settingsSnap.data() as Partial<StoreSettings>) }
+        : DEFAULT_SETTINGS;
+
+      if (!liveSettings.reservationsOpen && !input.isBossOverride) {
+        throw new Error('目前遠端已關閉訂位，無法新增訂位');
+      }
+
+      const currentHourTables = hourCountSnap.exists()
+        ? (hourCountSnap.data() as { confirmedTables?: number }).confirmedTables || 0
+        : seedConfirmedTables;
+
+      const hourLimit =
+        input.timeStr < liveSettings.cutoffTime
+          ? liveSettings.beforeCutoffMaxTablesPerHour
+          : liveSettings.afterCutoffMaxTablesPerHour;
+
+      const partyTooLarge = input.partySize > liveSettings.maxPartySizePerScan;
+      const exceedsHourLimit = currentHourTables + tablesNeeded > hourLimit;
+
+      if ((exceedsHourLimit || partyTooLarge) && !input.isOverbooked) {
+        throw new ReservationOverbookError(
+          currentHourTables,
+          hourLimit,
+          tablesNeeded,
+          partyTooLarge,
+        );
+      }
+
+      const nextConfirmedTables = Math.min(100, currentHourTables + tablesNeeded);
+      if (hourCountSnap.exists()) {
+        tx.update(hourCountRef, {
+          confirmedTables: nextConfirmedTables,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        tx.set(hourCountRef, {
+          dateStr: input.dateStr,
+          hourBucket,
+          confirmedTables: nextConfirmedTables,
+          updatedAt: serverTimestamp(),
+        });
+      }
+
+      tx.set(resRef, {
+        id: resId,
+        dateStr: input.dateStr,
+        timeStr: input.timeStr,
+        customerName: input.customerName.trim().slice(0, 40),
+        phone: normalizePhone(input.phone).slice(0, 20),
+        partySize: input.partySize,
+        tablesNeeded,
+        childChairs: input.childChairs,
+        notes: input.notes.trim().slice(0, 200),
+        acceptedSplitTable: input.acceptedSplitTable,
+        isOverbooked: input.isOverbooked,
+        isBossOverride: input.isBossOverride,
+        status: 'confirmed',
+        createdAt: serverTimestamp(),
+        finishedAt: null,
+        updatedAt: serverTimestamp(),
+      });
     });
+
     return resId;
   } catch (err) {
+    if (
+      err instanceof ReservationOverbookError ||
+      (err instanceof Error && err.message.includes('目前遠端已關閉訂位'))
+    ) {
+      throw err;
+    }
     handleFirestoreError(err, OperationType.CREATE, `reservations/${resId}`);
   }
 }
@@ -583,11 +690,30 @@ export async function updateReservationStatus(
   resId: string,
   status: 'seated' | 'cancelled',
 ): Promise<void> {
+  const resRef = doc(db, 'reservations', resId);
   try {
-    await updateDoc(doc(db, 'reservations', resId), {
-      status,
-      finishedAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+    await runTransaction(db, async (tx) => {
+      const resSnap = await tx.get(resRef);
+      if (!resSnap.exists()) return;
+
+      const resData = resSnap.data() as Reservation;
+      const hourBucket = resData.timeStr.slice(0, 2);
+      const hourCountRef = doc(db, 'reservation_hour_counts', `${resData.dateStr}_${hourBucket}`);
+      const hourCountSnap = await tx.get(hourCountRef);
+
+      tx.update(resRef, {
+        status,
+        finishedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      if (resData.status === 'confirmed' && hourCountSnap.exists()) {
+        const cur = (hourCountSnap.data() as { confirmedTables?: number }).confirmedTables || 0;
+        tx.update(hourCountRef, {
+          confirmedTables: Math.max(0, cur - (resData.tablesNeeded || 0)),
+          updatedAt: serverTimestamp(),
+        });
+      }
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `reservations/${resId}`);
