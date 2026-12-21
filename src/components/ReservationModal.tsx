@@ -81,6 +81,10 @@ export const ReservationModal: React.FC<Props> = ({
 
   const handleSubmit = async (confirmOverbook: boolean) => {
     setErrorMsg('');
+    if (dateStr < getTodayDateStr()) {
+      setErrorMsg('訂位日期不能選過去的日期');
+      return;
+    }
     const cleanPhone = normalizePhone(phone);
     if (cleanPhone.length < 6) {
       setErrorMsg('請填寫正確聯絡電話（至少 6 碼）');
@@ -166,6 +170,7 @@ export const ReservationModal: React.FC<Props> = ({
               <label className="block text-xs font-bold text-[#1A1917] mb-1">訂位日期 *</label>
               <input
                 type="date"
+                min={getTodayDateStr()}
                 value={dateStr}
                 onChange={(e) => setDateStr(e.target.value)}
                 className="w-full min-h-[46px] rounded-xl border border-[#D6D1C7] bg-[#F8F7F4] px-3 text-sm font-medium text-[#1A1917]"
