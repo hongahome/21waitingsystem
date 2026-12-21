@@ -41,7 +41,7 @@ service cloud.firestore {
       return isAdmin() || (
         isVerified() &&
         exists(/databases/$(database)/documents/store_private/config) &&
-        request.auth.token.email in get(/databases/$(database)/documents/store_private/config).data.staffEmails
+        request.auth.token.email.lower() in get(/databases/$(database)/documents/store_private/config).data.staffEmails
       );
     }
 
@@ -169,7 +169,7 @@ service cloud.firestore {
       isValidId(data.id) &&
       isValidDateStr(data.dateStr) &&
       data.timeStr is string && data.timeStr.size() == 5 && data.timeStr.matches('^\\d{2}:\\d{2}$') &&
-      data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 40 &&
+      data.customerName is string && data.customerName.size() <= 40 &&
       data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 20 &&
       data.partySize is number && data.partySize >= 1 && data.partySize <= 40 &&
       data.tablesNeeded is number && data.tablesNeeded >= 1 && data.tablesNeeded <= 15 &&
@@ -239,7 +239,7 @@ service cloud.firestore {
     // Public queue tickets (non-PII)
     match /queue_public/{ticketId} {
       allow get: if isValidId(ticketId);
-      allow list: if resource.data.dateStr is string && resource.data.dateStr.size() == 10;
+      allow list: if resource.data.dateStr is string;
       allow create: if isValidId(ticketId) &&
         isValidQueuePublic(incoming()) &&
         incoming().id == ticketId &&
@@ -341,7 +341,7 @@ service cloud.firestore {
     // Internal reservations (Staff & Admin only)
     match /reservations/{resId} {
       allow get: if isStoreStaff() && isValidId(resId);
-      allow list: if isStoreStaff() && resource.data.dateStr is string && resource.data.dateStr.size() == 10;
+      allow list: if isStoreStaff();
       allow create: if isStoreStaff() &&
         isValidId(resId) &&
         isValidReservation(incoming()) &&

@@ -127,13 +127,14 @@ export function subscribeDateQueuePublic(
   const q = query(
     collection(db, 'queue_public'),
     where('dateStr', '==', dateStr),
-    orderBy('queueNumber', 'asc'),
     limit(200),
   );
   return onSnapshot(
     q,
     (snap) => {
-      const items = snap.docs.map((d) => d.data() as QueueTicketPublic);
+      const items = snap.docs
+        .map((d) => d.data() as QueueTicketPublic)
+        .sort((a, b) => a.queueNumber - b.queueNumber);
       onData(items);
     },
     (err) => {
@@ -204,7 +205,6 @@ export function subscribeReservations(
   const q = query(
     collection(db, 'reservations'),
     where('dateStr', '>=', fromDateStr),
-    orderBy('dateStr', 'asc'),
     limit(200),
   );
   return onSnapshot(

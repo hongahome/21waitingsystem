@@ -1,12 +1,22 @@
-import React, { useMemo, useState } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, Clock, X } from 'lucide-react';
 import { createReservation } from '../services/firestoreService';
 import { Reservation, StoreSettings } from '../types';
 import { calcTablesNeeded, get15MinSlots, getTodayDateStr, normalizePhone } from '../utils/queueLogic';
 
+export interface CreatedReservationSummary {
+  dateStr: string;
+  timeStr: string;
+  partySize: number;
+  tablesNeeded: number;
+  phone: string;
+  customerName: string;
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
+  onCreated?: (summary: CreatedReservationSummary) => void;
   defaultDateStr?: string;
   settings: StoreSettings;
   reservations: Reservation[];
@@ -16,6 +26,7 @@ interface Props {
 export const ReservationModal: React.FC<Props> = ({
   open,
   onClose,
+  onCreated,
   defaultDateStr,
   settings,
   reservations,
@@ -32,6 +43,14 @@ export const ReservationModal: React.FC<Props> = ({
   const [showOverbookWarning, setShowOverbookWarning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setDateStr(defaultDateStr || getTodayDateStr());
+      setErrorMsg('');
+      setShowOverbookWarning(false);
+    }
+  }, [open, defaultDateStr]);
 
   const slots = useMemo(() => get15MinSlots(), []);
   const tablesNeeded = calcTablesNeeded(partySize);
@@ -62,12 +81,9 @@ export const ReservationModal: React.FC<Props> = ({
 
   const handleSubmit = async (confirmOverbook: boolean) => {
     setErrorMsg('');
-    if (!customerName.trim()) {
-      setErrorMsg('請填寫客人稱呼');
-      return;
-    }
-    if (normalizePhone(phone).length < 6) {
-      setErrorMsg('請填寫正確聯絡電話');
+    const cleanPhone = normalizePhone(phone);
+    if (cleanPhone.length < 6) {
+      setErrorMsg('請填寫正確聯絡電話（至少 6 碼）');
       return;
     }
     if (needsSplitConsent && !acceptedSplitTable) {
@@ -82,11 +98,12 @@ export const ReservationModal: React.FC<Props> = ({
 
     setSubmitting(true);
     try {
+      const trimmedName = customerName.trim();
       await createReservation({
         dateStr,
         timeStr,
-        customerName: customerName.trim(),
-        phone,
+        customerName: trimmedName,
+        phone: cleanPhone,
         partySize,
         childChairs,
         notes,
@@ -94,6 +111,16 @@ export const ReservationModal: React.FC<Props> = ({
         isOverbooked: triggersGuard && confirmOverbook,
         isBossOverride: isBossMode && !settings.reservationsOpen,
       });
+
+      const summary: CreatedReservationSummary = {
+        dateStr,
+        timeStr,
+        partySize,
+        tablesNeeded,
+        phone: cleanPhone,
+        customerName: trimmedName,
+      };
+
       setCustomerName('');
       setPhone('');
       setPartySize(2);
@@ -102,8 +129,9 @@ export const ReservationModal: React.FC<Props> = ({
       setAcceptedSplitTable(false);
       setShowOverbookWarning(false);
       onClose();
+      if (onCreated) onCreated(summary);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : '儲存訂位失敗');
+      setErrorMsg(err instanceof Error ? err.message : '儲存訂位失敗，請確認已登入授權帳號');
     } finally {
       setSubmitting(false);
     }
@@ -132,9 +160,10 @@ export const ReservationModal: React.FC<Props> = ({
         </div>
 
         <div className="mt-4 space-y-4">
+          {/* Primary Focus: Date + Time */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#4A4640] mb-1">日期</label>
+              <label className="block text-xs font-bold text-[#1A1917] mb-1">訂位日期 *</label>
               <input
                 type="date"
                 value={dateStr}
@@ -143,7 +172,7 @@ export const ReservationModal: React.FC<Props> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#4A4640] mb-1">時段（每15分）</label>
+              <label className="block text-xs font-bold text-[#1A1917] mb-1">時間（每15分）*</label>
               <select
                 value={timeStr}
                 onChange={(e) => setTimeStr(e.target.value)}
@@ -158,36 +187,11 @@ export const ReservationModal: React.FC<Props> = ({
             </div>
           </div>
 
+          {/* Primary Focus: Party Size + Phone */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#4A4640] mb-1">客人稱呼</label>
-              <input
-                type="text"
-                maxLength={40}
-                placeholder="例如：陳小姐"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border border-[#D6D1C7] bg-white px-3 text-sm text-[#1A1917]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#4A4640] mb-1">聯絡電話</label>
-              <input
-                type="tel"
-                inputMode="tel"
-                maxLength={20}
-                placeholder="0912345678"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl border border-[#D6D1C7] bg-white px-3 text-sm text-[#1A1917] font-mono-num"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#4A4640] mb-1">
-                總人數（含孩童）
+              <label className="block text-xs font-bold text-[#1A1917] mb-1">
+                總人數（含孩童）*
               </label>
               <div className="flex items-center justify-between rounded-xl border border-[#D6D1C7] bg-[#F8F7F4] p-1">
                 <button
@@ -208,6 +212,36 @@ export const ReservationModal: React.FC<Props> = ({
                   ＋
                 </button>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#1A1917] mb-1">電話號碼 *</label>
+              <input
+                type="tel"
+                inputMode="tel"
+                maxLength={20}
+                placeholder="0912345678"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full min-h-[48px] rounded-xl border border-[#D6D1C7] bg-white px-3 text-sm text-[#1A1917] font-mono-num"
+              />
+            </div>
+          </div>
+
+          {/* Optional Name + Child Chairs */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#4A4640] mb-1">
+                客人稱呼（選填）
+              </label>
+              <input
+                type="text"
+                maxLength={40}
+                placeholder="選填（例：陳小姐）"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                className="w-full min-h-[46px] rounded-xl border border-[#D6D1C7] bg-white px-3 text-sm text-[#1A1917]"
+              />
             </div>
 
             <div>
@@ -247,7 +281,7 @@ export const ReservationModal: React.FC<Props> = ({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#4A4640] mb-1">備註</label>
+            <label className="block text-xs font-semibold text-[#4A4640] mb-1">備註（選填）</label>
             <div className="flex flex-wrap gap-2 mb-2">
               {['嬰兒推車', '行動不便', '長輩', '慶生'].map((tag) => (
                 <button
@@ -270,6 +304,12 @@ export const ReservationModal: React.FC<Props> = ({
               onChange={(e) => setNotes(e.target.value)}
               className="w-full min-h-[46px] rounded-xl border border-[#D6D1C7] bg-white px-3 text-sm text-[#1A1917]"
             />
+          </div>
+
+          {/* 10-Min Hold Reminder */}
+          <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 flex items-center gap-2 text-xs font-bold text-amber-950">
+            <Clock className="w-4 h-4 text-[#C2410C] shrink-0" />
+            <span>請提醒客人：訂位座位保留 {settings.reservationLateMinutes} 分鐘，請準時到場。</span>
           </div>
 
           {errorMsg && (

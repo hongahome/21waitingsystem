@@ -42,7 +42,7 @@ import {
   parseTimeToMinutes,
   playHoldAlertChime,
 } from '../utils/queueLogic';
-import { ReservationModal } from './ReservationModal';
+import { CreatedReservationSummary, ReservationModal } from './ReservationModal';
 import { StandeeModal } from './StandeeModal';
 
 interface Props {
@@ -78,6 +78,13 @@ export const StaffView: React.FC<Props> = ({
   } | null>(null);
 
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(todayStr);
+  const [issuedTicketNotice, setIssuedTicketNotice] = useState<{
+    queueNumber: number;
+    partySize: number;
+    tablesNeeded: number;
+    phone: string;
+  } | null>(null);
+  const [createdResNotice, setCreatedResNotice] = useState<CreatedReservationSummary | null>(null);
 
   // Merge public + private
   const mergedTickets: QueueTicket[] = useMemo(() => {
@@ -539,7 +546,7 @@ export const StaffView: React.FC<Props> = ({
                               {res.timeStr}
                             </span>
                             <span className="text-sm font-bold text-[#1A1917]">
-                              {res.customerName}
+                              {res.customerName || '訂位客人'}
                             </span>
                             <span className="text-xs font-semibold text-[#4A4640]">
                               {res.partySize}位（{res.tablesNeeded}桌）
@@ -637,6 +644,7 @@ export const StaffView: React.FC<Props> = ({
           todayStr={todayStr}
           settings={settings}
           waitingTablesTotal={waitingTablesTotal}
+          onIssued={(info) => setIssuedTicketNotice(info)}
           onClose={() => setShowWalkInModal(false)}
         />
       )}
@@ -645,6 +653,7 @@ export const StaffView: React.FC<Props> = ({
       <ReservationModal
         open={showResModal}
         onClose={() => setShowResModal(false)}
+        onCreated={(summary) => setCreatedResNotice(summary)}
         defaultDateStr={todayStr}
         settings={settings}
         reservations={reservations}
@@ -697,7 +706,7 @@ export const StaffView: React.FC<Props> = ({
                     <div>
                       <p className="text-sm font-bold text-[#1A1917]">
                         <span className="font-mono-num mr-2">{r.timeStr}</span>
-                        {r.customerName}（{r.partySize}位/{r.tablesNeeded}桌）
+                        {r.customerName ? `${r.customerName} ` : ''}（{r.partySize}位/{r.tablesNeeded}桌）
                       </p>
                       <p className="text-xs text-[#68645D] font-mono-num mt-0.5">
                         {r.phone} {r.notes ? `· ${r.notes}` : ''}
@@ -845,6 +854,71 @@ export const StaffView: React.FC<Props> = ({
       )}
 
       <StandeeModal open={showStandee} onClose={() => setShowStandee(false)} />
+
+      {/* Staff Walk-In Handover Ticket Reminder Modal */}
+      {issuedTicketNotice && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border-2 border-[#C2410C] text-center">
+            <p className="text-xs font-bold text-[#C2410C]">現場代抽成功</p>
+            <div className="mt-2 font-mono-num text-7xl font-bold text-[#1A1917]">
+              {formatTicketNumber(issuedTicketNotice.queueNumber)}
+            </div>
+            <p className="mt-2 text-sm font-bold text-[#1A1917]">
+              {issuedTicketNotice.partySize} 位 · 需 {issuedTicketNotice.tablesNeeded} 桌 ·{' '}
+              <span className="font-mono-num">{issuedTicketNotice.phone}</span>
+            </p>
+            <div className="mt-4 rounded-2xl bg-orange-50 border border-orange-300 p-3.5">
+              <p className="text-base font-bold text-[#9A3412]">
+                ✏️ 請寫上號碼「{formatTicketNumber(issuedTicketNotice.queueNumber)}」交給客人！
+              </p>
+              <p className="mt-1 text-xs text-[#9A3412]">
+                並提醒電話通知後保留 {settings.callHoldMinutes} 分鐘
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIssuedTicketNotice(null)}
+              className="mt-5 w-full min-h-[50px] rounded-xl bg-[#24211E] text-white text-sm font-bold hover:bg-[#38332E]"
+            >
+              已寫上號碼交給客人
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Reservation Created Confirmation + 10-Min Hold Reminder Modal */}
+      {createdResNotice && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border-2 border-emerald-600 text-center">
+            <p className="text-xs font-bold text-emerald-700">訂位登記完成</p>
+            <h3 className="mt-2 text-xl font-bold text-[#1A1917] font-mono-num">
+              {createdResNotice.dateStr} {createdResNotice.timeStr}
+            </h3>
+            <p className="mt-1 text-sm font-bold text-[#1A1917]">
+              {createdResNotice.partySize} 位（{createdResNotice.tablesNeeded} 桌）·{' '}
+              <span className="font-mono-num">{createdResNotice.phone}</span>
+              {createdResNotice.customerName ? ` · ${createdResNotice.customerName}` : ''}
+            </p>
+            <div className="mt-4 rounded-2xl bg-amber-50 border border-amber-300 p-3.5">
+              <p className="text-sm font-bold text-amber-950">
+                📢 請提醒客人：座位保留 {settings.reservationLateMinutes} 分鐘！
+              </p>
+              {createdResNotice.dateStr !== todayStr && (
+                <p className="mt-1 text-xs text-amber-900">
+                  此為未來日期訂位，可於「登記／查看未來訂位」查看。
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setCreatedResNotice(null)}
+              className="mt-5 w-full min-h-[50px] rounded-xl bg-[#24211E] text-white text-sm font-bold hover:bg-[#38332E]"
+            >
+              確認知道了
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -853,8 +927,14 @@ const StaffWalkInModal: React.FC<{
   todayStr: string;
   settings: StoreSettings;
   waitingTablesTotal: number;
+  onIssued: (info: {
+    queueNumber: number;
+    partySize: number;
+    tablesNeeded: number;
+    phone: string;
+  }) => void;
   onClose: () => void;
-}> = ({ todayStr, settings, waitingTablesTotal, onClose }) => {
+}> = ({ todayStr, settings, waitingTablesTotal, onIssued, onClose }) => {
   const [partySize, setPartySize] = useState(2);
   const [phone, setPhone] = useState('');
   const [customerName, setCustomerName] = useState('');
@@ -870,7 +950,8 @@ const StaffWalkInModal: React.FC<{
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrMsg('');
-    if (normalizePhone(phone).length < 6) {
+    const cleanPhone = normalizePhone(phone);
+    if (cleanPhone.length < 6) {
       setErrMsg('請填寫客人手機號碼（至少 6 碼）');
       return;
     }
@@ -880,11 +961,11 @@ const StaffWalkInModal: React.FC<{
     }
     setSubmitting(true);
     try {
-      await issueQueueTicket({
+      const result = await issueQueueTicket({
         dateStr: todayStr,
         partySize,
         childChairs,
-        phone,
+        phone: cleanPhone,
         customerName,
         notes,
         aheadTablesAtJoin: waitingTablesTotal,
@@ -893,6 +974,12 @@ const StaffWalkInModal: React.FC<{
         acceptedLongWait: true,
       });
       onClose();
+      onIssued({
+        queueNumber: result.queueNumber,
+        partySize,
+        tablesNeeded,
+        phone: cleanPhone,
+      });
     } catch (err) {
       if (err instanceof DuplicateActiveTicketError) {
         setErrMsg(`此手機今日已在候位中（號碼 ${formatTicketNumber(err.queueNumber)}）`);

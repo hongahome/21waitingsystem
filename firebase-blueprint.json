@@ -148,7 +148,7 @@
         "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "dateStr": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
         "timeStr": { "type": "string", "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
-        "customerName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "customerName": { "type": "string", "maxLength": 40 },
         "phone": { "type": "string", "minLength": 6, "maxLength": 20, "pattern": "^[0-9+\\-\\s]{6,20}$" },
         "partySize": { "type": "number" },
         "tablesNeeded": { "type": "number" },

@@ -587,7 +587,8 @@ export const BossView: React.FC<Props> = ({
                         <div>
                           <p className="text-sm font-bold text-[#1A1917]">
                             <span className="font-mono-num mr-2">{r.timeStr}</span>
-                            {r.customerName} · {r.partySize}位（{r.tablesNeeded}桌）
+                            {r.customerName ? `${r.customerName} · ` : ''}
+                            {r.partySize}位（{r.tablesNeeded}桌）
                           </p>
                           <p className="text-xs text-[#68645D] mt-0.5">
                             <span className="font-mono-num">{r.phone}</span>
@@ -645,7 +646,9 @@ export const BossView: React.FC<Props> = ({
                         <span className="font-mono-num text-base font-bold text-[#1A1917]">
                           {r.timeStr}
                         </span>
-                        <span className="text-sm font-bold text-[#1A1917]">{r.customerName}</span>
+                        <span className="text-sm font-bold text-[#1A1917]">
+                          {r.customerName || '訂位客人'}
+                        </span>
                         <span className="text-xs font-semibold text-[#4A4640]">
                           {r.partySize}位 / {r.tablesNeeded}桌
                         </span>
