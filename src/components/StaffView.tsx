@@ -23,6 +23,7 @@ import {
   staffNotifyTicket,
   staffSetPreOrdered,
   staffUpdateTicketNotes,
+  syncReservationLoad,
   updateReservationStatus,
 } from '../services/firestoreService';
 import {
@@ -44,6 +45,7 @@ import {
   normalizePhone,
   parseTimeToMinutes,
   playHoldAlertChime,
+  summarizeReservationsDueSoon,
 } from '../utils/queueLogic';
 import { CreatedReservationSummary, ReservationModal } from './ReservationModal';
 import { StandeeModal } from './StandeeModal';
@@ -132,6 +134,37 @@ export const StaffView: React.FC<Props> = ({
   }, [reservations, todayStr]);
 
   const nowMinutes = getCurrentMinutesOfDay(new Date(nowMs));
+
+  // Reservations due soon, shown separately from the walk-in queue (staff see
+  // the split; guests only see the merged number).
+  const resDueSoon = useMemo(
+    () =>
+      summarizeReservationsDueSoon(
+        todayReservations
+          .filter((r) => r.status === 'confirmed')
+          .map((r) => ({ timeStr: r.timeStr, tablesNeeded: r.tablesNeeded })),
+        new Date(nowMs),
+      ),
+    [todayReservations, nowMs],
+  );
+
+  // Self-heal the public reservation_load tally whenever today's confirmed
+  // reservations change (covers reservations created before the tally existed).
+  const loadSyncSigRef = useRef('');
+  useEffect(() => {
+    const sig = JSON.stringify(
+      todayReservations
+        .filter((r) => r.status === 'confirmed')
+        .map((r) => [r.id, r.timeStr, r.tablesNeeded])
+        .sort(),
+    );
+    if (sig === loadSyncSigRef.current) return;
+    loadSyncSigRef.current = sig;
+    void syncReservationLoad(todayStr, todayReservations).catch(() => {
+      // Background self-heal only; failures surface via the guest estimate
+      // falling back to queue-only numbers, never block staff work.
+    });
+  }, [todayReservations, todayStr]);
 
   const holdingReservations = useMemo(() => {
     return todayReservations.filter((r) => {
@@ -309,6 +342,22 @@ export const StaffView: React.FC<Props> = ({
               >
                 <QrCode className="w-4 h-4" />
               </button>
+            </div>
+          </div>
+
+          {/* 4. Queue vs Reservations-Due-Soon Split Counts (staff only) */}
+          <div className="px-4 pb-2.5 flex gap-2">
+            <div className="flex-1 rounded-xl border border-[#E4E0D8] bg-white px-3 py-2 text-center">
+              <div className="text-[11px] font-bold text-[#68645D]">現場候位</div>
+              <div className="font-mono-num text-sm sm:text-base font-bold text-[#1A1917]">
+                {activeQueue.length} 組 · {waitingTablesTotal} 桌
+              </div>
+            </div>
+            <div className="flex-1 rounded-xl border border-blue-300 bg-blue-50 px-3 py-2 text-center">
+              <div className="text-[11px] font-bold text-blue-700">訂位（60 分內）</div>
+              <div className="font-mono-num text-sm sm:text-base font-bold text-blue-900">
+                {resDueSoon.groups} 組 · {resDueSoon.tables} 桌
+              </div>
             </div>
           </div>
         </div>
