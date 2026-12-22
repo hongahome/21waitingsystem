@@ -33,6 +33,7 @@ import {
   TicketStatus,
 } from '../types';
 import {
+  addDaysDateStr,
   buildPhoneLookupId,
   calcTablesNeeded,
   DAILY_FIRST_QUEUE_NUMBER,
@@ -520,26 +521,37 @@ export async function staffFinishTicket(
 // still open (waiting / notified / missed). Uses the exact same write shape
 // as a manual staff cancel, so no rules change is needed. Today's tickets
 // are never touched, and reservations are never touched.
+//
+// The queue_public list rule only allows queries constrained by dateStr
+// (every other list query in this app filters by dateStr), so a status-only
+// query across all dates is denied by the rules. Look back day by day over
+// the last LOOKBACK_DAYS days instead — staff open the system daily, so a
+// stale ticket is never older than a day or two in practice.
+const AUTO_CLOSE_LOOKBACK_DAYS = 14;
+
 export async function autoCloseStaleTickets(todayStr: string): Promise<number> {
   const openStatuses: TicketStatus[] = ['waiting', 'notified', 'missed'];
   let closed = 0;
-  for (const status of openStatuses) {
+  for (let back = 1; back <= AUTO_CLOSE_LOOKBACK_DAYS; back++) {
+    const dayStr = addDaysDateStr(todayStr, -back);
     let snap;
     try {
       snap = await getDocs(
-        query(collection(db, 'queue_public'), where('status', '==', status)),
+        query(collection(db, 'queue_public'), where('dateStr', '==', dayStr)),
       );
-    } catch {
+    } catch (err) {
+      console.warn('[autoCloseStaleTickets] query failed for', dayStr, err);
       continue;
     }
     for (const ticketDoc of snap.docs) {
       const t = ticketDoc.data() as QueueTicketPublic;
-      if (t.dateStr >= todayStr) continue;
+      if (!openStatuses.includes(t.status)) continue;
       try {
         await staffFinishTicket(ticketDoc.id, 'cancelled', t.createdAt ?? null, 'staff');
         closed++;
-      } catch {
+      } catch (err) {
         // One bad ticket must not stop the rest of the sweep.
+        console.warn('[autoCloseStaleTickets] close failed for', ticketDoc.id, err);
       }
     }
   }
