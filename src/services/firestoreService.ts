@@ -30,6 +30,7 @@ import {
   ReservationLoadEntry,
   StorePrivateConfig,
   StoreSettings,
+  TicketStatus,
 } from '../types';
 import {
   buildPhoneLookupId,
@@ -511,6 +512,38 @@ export async function staffFinishTicket(
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `queue_public/${ticketId}`);
   }
+}
+
+// Day-end housekeeping (Lin 2026-12-22): staff sometimes forget to finish
+// the last group, leaving previous-day tickets open forever. Whenever staff
+// or boss open the system, close every previous-day queue ticket that is
+// still open (waiting / notified / missed). Uses the exact same write shape
+// as a manual staff cancel, so no rules change is needed. Today's tickets
+// are never touched, and reservations are never touched.
+export async function autoCloseStaleTickets(todayStr: string): Promise<number> {
+  const openStatuses: TicketStatus[] = ['waiting', 'notified', 'missed'];
+  let closed = 0;
+  for (const status of openStatuses) {
+    let snap;
+    try {
+      snap = await getDocs(
+        query(collection(db, 'queue_public'), where('status', '==', status)),
+      );
+    } catch {
+      continue;
+    }
+    for (const ticketDoc of snap.docs) {
+      const t = ticketDoc.data() as QueueTicketPublic;
+      if (t.dateStr >= todayStr) continue;
+      try {
+        await staffFinishTicket(ticketDoc.id, 'cancelled', t.createdAt ?? null, 'staff');
+        closed++;
+      } catch {
+        // One bad ticket must not stop the rest of the sweep.
+      }
+    }
+  }
+  return closed;
 }
 
 export async function staffDismissGuestCancel(ticketId: string): Promise<void> {

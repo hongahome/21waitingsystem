@@ -13,6 +13,7 @@ import {
   Unlock,
 } from 'lucide-react';
 import {
+  autoCloseStaleTickets,
   bossForceUnlockTicket,
   bossRescueTicket,
   bossUpdatePrivateConfig,
@@ -141,6 +142,16 @@ export const BossView: React.FC<Props> = ({
   draftPinRef.current = draftPin;
   draftStaffEmailsRef.current = draftStaffEmails;
   newStaffEmailRef.current = newStaffEmail;
+
+  // Day-end housekeeping (Lin 2026-12-22): once per open, auto-close any
+  // previous-day queue ticket still waiting/notified/missed. Reservations
+  // are never touched. Background only; never blocks boss work.
+  const staleSweepDoneRef = useRef(false);
+  useEffect(() => {
+    if (staleSweepDoneRef.current) return;
+    staleSweepDoneRef.current = true;
+    void autoCloseStaleTickets(todayStr).catch(() => {});
+  }, [todayStr]);
 
   useEffect(() => {
     if (areSettingsEqual(settings, syncedSettingsRef.current)) {

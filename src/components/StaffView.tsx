@@ -23,6 +23,7 @@ import {
   staffNotifyTicket,
   staffSetPreOrdered,
   staffUpdateTicketNotes,
+  autoCloseStaleTickets,
   syncReservationLoad,
   updateReservationStatus,
 } from '../services/firestoreService';
@@ -165,6 +166,16 @@ export const StaffView: React.FC<Props> = ({
       // falling back to queue-only numbers, never block staff work.
     });
   }, [todayReservations, todayStr]);
+
+  // Day-end housekeeping (Lin 2026-12-22): once per open, auto-close any
+  // previous-day queue ticket still waiting/notified/missed. Reservations
+  // are never touched. Background only; never blocks staff work.
+  const staleSweepDoneRef = useRef(false);
+  useEffect(() => {
+    if (staleSweepDoneRef.current) return;
+    staleSweepDoneRef.current = true;
+    void autoCloseStaleTickets(todayStr).catch(() => {});
+  }, [todayStr]);
 
   const holdingReservations = useMemo(() => {
     return todayReservations.filter((r) => {
